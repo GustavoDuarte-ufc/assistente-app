@@ -1,0 +1,61 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Expo
+.expo/
+.expo-shared/
+expo-env.d.ts
+
+# Builds
+dist/
+build/
+web-build/
+.gradle/
+*.apk
+*.aab
+
+# Testes
+coverage/
+
+# Credenciais e certificados
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+credentials.json
+
+# Bancos de dados locais
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs
+*.log
+npm-debug.log*
+
+# Arquivos temporários
+tmp/
+temp/
+
+# Dados privados
+backups/
+exports/
+uploads/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/

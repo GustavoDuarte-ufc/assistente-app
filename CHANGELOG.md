@@ -1,0 +1,47 @@
+# Changelog
+
+Todas as alterações relevantes do projeto serão documentadas neste arquivo.
+
+O formato é baseado no Keep a Changelog e o projeto adotará o versionamento semântico.
+
+## [Unreleased]
+
+### Added
+
+- Estrutura inicial do aplicativo mobile com React Native e Expo.
+- API backend utilizando Node.js e Express.
+- Integração com MongoDB Atlas.
+- Cadastro e autenticação de usuários.
+- Autenticação utilizando JWT.
+- Persistência local da sessão.
+- Banco de dados local utilizando SQLite.
+- Cadastro, consulta, edição e exclusão de medicamentos.
+- Agendamento de notificações locais.
+- Suporte offline para a agenda individual.
+- Testes automatizados do aplicativo mobile.
+- Modelo de cadastro da pessoa idosa.
+- Middleware de autenticação.
+- Endpoints de cadastro e consulta da pessoa idosa.
+- Vinculação inicial entre cuidador principal e pessoa idosa.
+- Validação de vínculo único por cuidador.
+
+### Changed
+
+- Organização do projeto em uma estrutura monorepo.
+- Separação das responsabilidades em controllers, services, repositories e validators.
+- Padronização da estratégia de branches.
+- Reorganização do versionamento Git.
+
+### Security
+
+- Armazenamento seguro da sessão utilizando Expo Secure Store.
+- Hash de senhas utilizando bcryptjs.
+- Proteção de endpoints utilizando JWT.
+- Exclusão de arquivos sensíveis do versionamento.
+
+### Known Issues
+
+- Testes de integração da estrutura colaborativa ainda pendentes.
+- Sincronização compartilhada entre cuidadores ainda não implementada.
+- Renovação automática de tokens ainda não implementada.
+- Distribuição do aplicativo em produção ainda não realizada.
