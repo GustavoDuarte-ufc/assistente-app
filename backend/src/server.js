@@ -1,6 +1,7 @@
 require('dotenv').config();
 const conviteRoutes = require('./routes/conviteRoutes');
 const idosoRoutes = require('./routes/idosoRoutes');
+const cuidadorRoutes = require('./routes/cuidadorRoutes');
 
 const express = require('express');
 const cors = require('cors');
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/idosos', idosoRoutes);
 app.use('/api/convites', conviteRoutes);
+app.use('/api/cuidadores', cuidadorRoutes);
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
