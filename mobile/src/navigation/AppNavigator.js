@@ -1,131 +1,186 @@
-
 import React from 'react';
 
 import {
-  View,
-  Text,
-  ActivityIndicator,
-  StyleSheet
+    View,
+    Text,
+    ActivityIndicator,
+    StyleSheet
 } from 'react-native';
 
 import {
-  NavigationContainer
+    NavigationContainer
 } from '@react-navigation/native';
 
 import {
-  createNativeStackNavigator
+    createNativeStackNavigator
 } from '@react-navigation/native-stack';
 
-import MedicamentoScreen from '../screens/MedicamentoScreen';
+import { useAuth } from '../contexts/AuthContext';
+import { useCare } from '../contexts/CareContext';
+
+import { colors } from '../theme/colors';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
+
+import CareEnvironmentScreen from '../screens/CareEnvironmentScreen';
+import ElderlyRegisterScreen from '../screens/ElderlyRegisterScreen';
+import AcceptInvitationScreen from '../screens/AcceptInvitationScreen';
+import CareConnectionScreen from '../screens/CareConnectionScreen';
+
 import HomeScreen from '../screens/HomeScreen';
-
-import { useAuth } from '../contexts/AuthContext';
-
+import MedicamentoScreen from '../screens/MedicamentoScreen';
 
 const Stack = createNativeStackNavigator();
 
+function LoadingScreen() {
+
+    return (
+        <View style={styles.loading}>
+
+            <ActivityIndicator
+                size="large"
+                color={colors.primary}
+            />
+
+            <Text style={styles.loadingText}>
+                Carregando ambiente de cuidado...
+            </Text>
+
+        </View>
+    );
+}
 
 export default function AppNavigator() {
 
-  const {
-    autenticado,
-    inicializando
-  } = useAuth();
+    const {
+        autenticado,
+        inicializando,
+        usuario
+    } = useAuth();
 
+    const {
+        status,
+        carregando,
+        possuiVinculo,
+        idosoId
+    } = useCare();
 
-  if (inicializando) {
+    const verificandoAmbiente =
+        autenticado &&
+        (carregando || status === 'inativo');
 
     return (
+        <NavigationContainer>
 
-      <View style={styles.carregamento}>
+            <Stack.Navigator>
 
-        <ActivityIndicator
-          size="large"
-          color="#2563EB"
-        />
+                {inicializando || verificandoAmbiente ? (
 
-        <Text style={styles.texto}>
-          Carregando aplicativo...
-        </Text>
+                    <Stack.Group navigationKey="loading">
 
-      </View>
+                        <Stack.Screen
+                            name="Loading"
+                            component={LoadingScreen}
+                            options={{ headerShown: false }}
+                        />
 
+                    </Stack.Group>
+
+                ) : !autenticado ? (
+
+                    <Stack.Group navigationKey="auth">
+
+                        <Stack.Screen
+                            name="Login"
+                            component={LoginScreen}
+                        />
+
+                        <Stack.Screen
+                            name="Cadastro"
+                            component={RegisterScreen}
+                        />
+
+                    </Stack.Group>
+
+                ) : possuiVinculo ? (
+
+                    <Stack.Group
+                        navigationKey={`care-${usuario.id}-${idosoId}`}
+                    >
+
+                        <Stack.Screen
+                            name="Home"
+                            component={HomeScreen}
+                        />
+
+                        <Stack.Screen
+                            name="Medicamento"
+                            component={MedicamentoScreen}
+                        />
+
+                    </Stack.Group>
+
+                ) : status === 'sem_vinculo' ? (
+
+                    <Stack.Group
+                        navigationKey={`onboarding-${usuario.id}`}
+                    >
+
+                        <Stack.Screen
+                            name="CareEnvironment"
+                            component={CareEnvironmentScreen}
+                            options={{ headerShown: false }}
+                        />
+
+                        <Stack.Screen
+                            name="ElderlyRegister"
+                            component={ElderlyRegisterScreen}
+                            options={{ headerShown: false }}
+                        />
+
+                        <Stack.Screen
+                            name="AcceptInvitation"
+                            component={AcceptInvitationScreen}
+                            options={{ headerShown: false }}
+                        />
+
+                    </Stack.Group>
+
+                ) : (
+
+                    <Stack.Group
+                        navigationKey={`connection-${usuario.id}`}
+                    >
+
+                        <Stack.Screen
+                            name="CareConnection"
+                            component={CareConnectionScreen}
+                            options={{ headerShown: false }}
+                        />
+
+                    </Stack.Group>
+
+                )}
+
+            </Stack.Navigator>
+
+        </NavigationContainer>
     );
-
-  }
-
-
-  return (
-
-    <NavigationContainer>
-
-      
-    <Stack.Navigator>
-
-      {autenticado ? (
-
-        <>
-
-          <Stack.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{ title: 'Minha Agenda' }}
-          />
-
-          <Stack.Screen
-            name="Medicamento"
-            component={MedicamentoScreen}
-            options={{ title: 'Medicamento' }}
-          />
-
-        </>
-
-      ) : (
-
-        <>
-
-          <Stack.Screen
-            name="Login"
-            component={LoginScreen}
-            options={{ headerShown: false }}
-          />
-
-          <Stack.Screen
-            name="Cadastro"
-            component={RegisterScreen}
-            options={{ title: 'Criar conta' }}
-          />
-
-        </>
-
-      )}
-
-    </Stack.Navigator>
-
-
-    </NavigationContainer>
-
-  );
-
 }
-
 
 const styles = StyleSheet.create({
 
-  carregamento: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#F5F7FB'
-  },
+    loading: {
+        flex: 1,
+        backgroundColor: colors.background,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
 
-  texto: {
-    marginTop: 15,
-    color: '#64748B',
-    fontSize: 16
-  }
-
+    loadingText: {
+        marginTop: 16,
+        color: colors.textSecondary,
+        fontSize: 15
+    }
 });
