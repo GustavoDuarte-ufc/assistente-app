@@ -241,7 +241,179 @@ async function aceitarConvite(req, res) {
     }
 }
 
+async function listarConvites(req, res) {
+    try {
+        const usuario = req.usuario;
+
+        if (
+            usuario.papel !== 'administrador' ||
+            !usuario.idosoId
+        ) {
+            return res.status(403).json({
+                mensagem: 'Apenas administradores podem consultar convites.'
+            });
+        }
+
+        const convites = await Convite.find({
+            idosoId: usuario.idosoId
+        })
+            .select(
+                '_id email status expiraEm criadoEm createdAt aceitoEm'
+            )
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const agora = new Date();
+
+        const convitesFormatados = convites.map(convite => {
+
+            let status = convite.status;
+
+            if (
+                status === 'pendente' &&
+                convite.expiraEm <= agora
+            ) {
+                status = 'expirado';
+            }
+
+            return {
+                id: convite._id,
+                email: convite.email,
+                status,
+                criadoEm: convite.createdAt,
+                expiraEm: convite.expiraEm,
+                aceitoEm: convite.aceitoEm
+            };
+        });
+
+        const resumo = {
+            pendentes: 0,
+            aceitos: 0,
+            cancelados: 0,
+            expirados: 0
+        };
+
+        const categorias = {
+            pendente: 'pendentes',
+            aceito: 'aceitos',
+            cancelado: 'cancelados',
+            expirado: 'expirados'
+        };
+
+        for (const convite of convitesFormatados) {
+            resumo[categorias[convite.status]]++;
+        }
+
+        return res.status(200).json({
+            total: convitesFormatados.length,
+            resumo,
+            convites: convitesFormatados
+        });
+
+    } catch (erro) {
+        console.error(
+            'Erro ao listar convites:',
+            erro.name
+        );
+
+        return res.status(500).json({
+            mensagem: 'Erro interno ao listar convites.'
+        });
+    }
+}
+
+async function cancelarConvite(req, res) {
+    const usuario = req.usuario;
+    const { id } = req.params;
+
+    if (
+        usuario.papel !== 'administrador' ||
+        !usuario.idosoId
+    ) {
+        return res.status(403).json({
+            mensagem: 'Apenas administradores podem cancelar convites.'
+        });
+    }
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            mensagem: 'ID do convite inválido.'
+        });
+    }
+
+    try {
+        const convite = await Convite.findOneAndUpdate(
+            {
+                _id: id,
+                idosoId: usuario.idosoId,
+                status: 'pendente',
+                expiraEm: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    status: 'cancelado'
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!convite) {
+
+            const conviteExistente = await Convite.findOne({
+                _id: id,
+                idosoId: usuario.idosoId
+            });
+
+            if (!conviteExistente) {
+                return res.status(404).json({
+                    mensagem: 'Convite não encontrado.'
+                });
+            }
+
+            if (conviteExistente.status !== 'pendente') {
+                return res.status(409).json({
+                    mensagem: 'Este convite não pode ser cancelado.'
+                });
+            }
+
+            if (conviteExistente.expiraEm <= new Date()) {
+                return res.status(410).json({
+                    mensagem: 'Este convite já expirou.'
+                });
+            }
+
+            return res.status(409).json({
+                mensagem: 'Convite indisponível.'
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Convite cancelado com sucesso.',
+            convite: {
+                id: convite._id,
+                email: convite.email,
+                status: convite.status
+            }
+        });
+
+    } catch (erro) {
+        console.error(
+            'Erro ao cancelar convite:',
+            erro.name
+        );
+
+        return res.status(500).json({
+            mensagem: 'Erro interno ao cancelar convite.'
+        });
+    }
+}
+
 module.exports = {
     criarConvite,
-    aceitarConvite
+    aceitarConvite,
+    cancelarConvite,
+    listarConvites
 };
