@@ -1,0 +1,50 @@
+require('dotenv').config();
+const idosoRoutes = require('./routes/idosoRoutes');
+
+const express = require('express');
+const cors = require('cors');
+
+const conectarBanco = require('./config/database');
+const authRoutes = require('./routes/authRoutes');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use('/api/auth', authRoutes);
+app.use('/api/idosos', idosoRoutes);
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    mensagem: 'API funcionando!'
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+
+async function iniciarServidor() {
+
+  try {
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET não configurado');
+    }
+
+    await conectarBanco();
+
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Servidor rodando na porta ${PORT}`);
+    });
+
+  } catch (erro) {
+
+    console.error('Falha ao iniciar:', erro.name);
+
+    process.exit(1);
+
+  }
+
+}
+
+iniciarServidor();
