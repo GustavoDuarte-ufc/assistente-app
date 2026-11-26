@@ -1,4 +1,6 @@
 const User = require('../models/User');
+const mongoose = require('mongoose');
+const Convite = require('../models/Convite');
 
 async function listarCuidadores(req, res) {
     try {
@@ -64,6 +66,110 @@ async function listarCuidadores(req, res) {
     }
 }
 
+async function removerCuidador(req, res) {
+    const usuario = req.usuario;
+    const { id } = req.params;
+
+    if (
+        usuario.papel !== 'administrador' ||
+        !usuario.idosoId
+    ) {
+        return res.status(403).json({
+            mensagem: 'Apenas administradores podem remover cuidadores.'
+        });
+    }
+
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({
+            mensagem: 'ID do cuidador inválido.'
+        });
+    }
+
+    if (usuario._id.equals(id)) {
+        return res.status(403).json({
+            mensagem: 'O administrador não pode remover a si mesmo.'
+        });
+    }
+
+    try {
+        let cuidadorRemovido;
+
+        await mongoose.connection.transaction(async (session) => {
+
+            const cuidador = await User.findOneAndUpdate(
+                {
+                    _id: id,
+                    idosoId: usuario.idosoId,
+                    papel: 'cuidador'
+                },
+                {
+                    $set: {
+                        idosoId: null,
+                        papel: null
+                    }
+                },
+                {
+                    new: true,
+                    runValidators: true,
+                    session
+                }
+            );
+
+            if (!cuidador) {
+                const erro = new Error(
+                    'Cuidador não encontrado na equipe.'
+                );
+
+                erro.codigo = 'CUIDADOR_NAO_ENCONTRADO';
+
+                throw erro;
+            }
+
+            await Convite.updateMany(
+                {
+                    idosoId: usuario.idosoId,
+                    email: cuidador.email.toLowerCase(),
+                    status: 'pendente'
+                },
+                {
+                    $set: {
+                        status: 'cancelado'
+                    }
+                },
+                { session }
+            );
+
+            cuidadorRemovido = {
+                id: cuidador._id,
+                nome: cuidador.nome
+            };
+        });
+
+        return res.status(200).json({
+            mensagem: 'Cuidador removido com sucesso.',
+            cuidador: cuidadorRemovido
+        });
+
+    } catch (erro) {
+
+        if (erro.codigo === 'CUIDADOR_NAO_ENCONTRADO') {
+            return res.status(404).json({
+                mensagem: erro.message
+            });
+        }
+
+        console.error(
+            'Erro ao remover cuidador:',
+            erro.name
+        );
+
+        return res.status(500).json({
+            mensagem: 'Erro interno ao remover cuidador.'
+        });
+    }
+}
+
 module.exports = {
-    listarCuidadores
+    listarCuidadores,
+    removerCuidador
 };
