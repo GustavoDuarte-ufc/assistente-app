@@ -1,0 +1,143 @@
+# Regras de negócio
+
+## 1. Objetivo
+
+Estabelecer as regras que orientam o funcionamento do Agenda App, garantindo consistência nas operações e nos relacionamentos entre cuidadores e pessoas idosas.
+
+As regras estão organizadas por identificadores para facilitar sua associação com requisitos, Issues e testes.
+
+## 2. Entidades principais
+
+| Entidade | Descrição |
+|---|---|
+| Cuidador | Usuário responsável pelo acompanhamento da pessoa idosa |
+| Pessoa idosa | Pessoa que recebe os cuidados |
+| Ambiente de cuidado | Espaço colaborativo associado a uma pessoa idosa |
+| Administrador | Cuidador principal responsável pelo gerenciamento da equipe |
+| Convite | Mecanismo planejado para vincular novos cuidadores |
+
+## 3. Cadastro e autenticação
+
+| ID | Regra | Status |
+|---|---|---|
+| RN001 | Cada usuário deverá possuir um e-mail único. | Implementada |
+| RN002 | O usuário deverá informar nome, e-mail e senha para realizar o cadastro. | Implementada |
+| RN003 | As senhas não deverão ser armazenadas em texto puro. | Implementada |
+| RN004 | Operações remotas protegidas exigem autenticação válida. | Implementada; validação complementar pendente |
+| RN005 | A autenticação inicial exige conexão com a internet. | Implementada |
+| RN006 | A sessão local deverá permanecer disponível até o encerramento voluntário, considerando as limitações de segurança e armazenamento do dispositivo. | Implementada |
+| RN007 | O encerramento da sessão deverá impedir o acesso às funcionalidades autenticadas. | Implementada |
+
+## 4. Ambiente de cuidado
+
+| ID | Regra | Status |
+|---|---|---|
+| RN008 | Cada ambiente de cuidado deverá estar associado a uma única pessoa idosa. | Implementação inicial |
+| RN009 | Um cuidador poderá estar vinculado a apenas uma pessoa idosa por vez. | Implementação inicial |
+| RN010 | Uma pessoa idosa poderá possuir múltiplos cuidadores. | Planejada |
+| RN011 | Cada ambiente deverá possuir um cuidador principal com papel de administrador. | Implementação inicial |
+| RN012 | O cuidador que cadastrar a pessoa idosa será definido como administrador do ambiente. | Implementada |
+| RN013 | Um cuidador já vinculado não poderá cadastrar outra pessoa idosa. | Implementada e validada |
+| RN014 | Um cuidador não deverá acessar informações de ambientes aos quais não pertence. | Validação complementar pendente |
+
+## 5. Cadastro da pessoa idosa
+
+| ID | Regra | Status |
+|---|---|---|
+| RN015 | O cadastro deverá possuir nome e data de nascimento. | Implementada |
+| RN016 | A data de nascimento não poderá ser futura ou inválida. | Implementada |
+| RN017 | O cadastro poderá possuir observações adicionais. | Implementada |
+| RN018 | O cadastro e a vinculação do cuidador deverão ocorrer de maneira consistente. | Implementada |
+| RN019 | O usuário autenticado deverá consultar a pessoa idosa por meio de seu vínculo. | Implementada e validada |
+
+## 6. Gerenciamento de cuidadores
+
+| ID | Regra | Status |
+|---|---|---|
+| RN020 | O administrador poderá convidar novos cuidadores. | Planejada |
+| RN021 | O administrador poderá remover cuidadores do ambiente. | Planejada |
+| RN022 | Um cuidador já vinculado não poderá aceitar outro vínculo simultâneo. | Planejada |
+| RN023 | A aceitação de um convite deverá validar sua autenticidade e disponibilidade. | Planejada |
+
+### Decisões pendentes
+
+- Transferência da função de administrador.
+- Saída voluntária de um cuidador.
+- Encerramento de um ambiente de cuidado.
+- Permissões específicas de edição dos dados da pessoa idosa.
+- Prazo de validade e mecanismo definitivo de distribuição dos convites.
+
+## 7. Medicamentos
+
+| ID | Regra | Status |
+|---|---|---|
+| RN024 | O cadastro de um medicamento deverá possuir nome, dosagem e horário. | Implementada |
+| RN025 | O horário deverá ser válido no formato HH:MM. | Implementada |
+| RN026 | O medicamento poderá possuir observações adicionais. | Implementada |
+| RN027 | A agenda individual deverá funcionar sem conexão com a internet. | Implementada |
+| RN028 | O usuário poderá consultar, cadastrar, editar e excluir seus agendamentos individuais. | Implementada |
+| RN029 | O aplicativo deverá tentar programar lembretes locais conforme os horários cadastrados. | Implementada |
+| RN030 | A alteração de um horário deverá atualizar o lembrete correspondente. | Implementada |
+| RN031 | A exclusão de um agendamento deverá cancelar seu lembrete. | Implementada |
+| RN032 | O aplicativo deverá informar quando um lembrete não puder ser programado. | Implementada |
+| RN033 | Os cuidadores vinculados deverão compartilhar a agenda de medicamentos da pessoa idosa. | Planejada |
+
+Os lembretes são recursos auxiliares e não garantem que um medicamento foi administrado.
+
+A administração de medicamentos deverá respeitar as orientações dos profissionais responsáveis.
+
+## 8. Relatórios
+
+| ID | Regra | Status |
+|---|---|---|
+| RN034 | O ambiente deverá permitir o registro de relatórios de cuidados. | Planejada |
+| RN035 | O cuidador poderá registrar informações por áudio para auxiliar a elaboração de relatórios. | Planejada |
+| RN036 | A inteligência artificial poderá organizar as informações fornecidas pelo cuidador. | Planejada |
+| RN037 | O cuidador deverá revisar o relatório gerado antes de seu armazenamento definitivo. | Planejada |
+| RN038 | A inteligência artificial não deverá substituir avaliações, diagnósticos ou prescrições de profissionais de saúde. | Planejada |
+
+## 9. Contatos e endereços importantes
+
+| ID | Regra | Status |
+|---|---|---|
+| RN039 | O ambiente deverá permitir a centralização de contatos importantes. | Planejada |
+| RN040 | O ambiente deverá permitir o armazenamento de endereços relevantes para os cuidados. | Planejada |
+
+## 10. Histórico
+
+| ID | Regra | Status |
+|---|---|---|
+| RN041 | O sistema deverá permitir a consulta de registros anteriores de cuidados. | Planejada |
+| RN042 | Os registros deverão permanecer associados ao ambiente de cuidado correspondente. | Planejada |
+
+## 11. Painel de orientações
+
+| ID | Regra | Status |
+|---|---|---|
+| RN043 | O aplicativo deverá disponibilizar conteúdos educativos relacionados aos cuidados. | Planejada |
+| RN044 | Os conteúdos poderão incluir vídeos e explicações. | Planejada |
+| RN045 | Os conteúdos deverão possuir caráter educativo e não substituir orientação profissional. | Planejada |
+
+## 12. Segurança e privacidade
+
+| ID | Regra | Status |
+|---|---|---|
+| RN046 | O backend deverá validar as permissões independentemente da interface mobile. | Implementação parcial |
+| RN047 | Credenciais e tokens não deverão ser publicados no repositório. | Regra de desenvolvimento |
+| RN048 | Dados pessoais reais não deverão ser utilizados em testes públicos. | Regra de desenvolvimento |
+| RN049 | O tratamento de dados pessoais deverá respeitar os requisitos legais aplicáveis. | Planejada |
+
+## 13. Sincronização
+
+| ID | Regra | Status |
+|---|---|---|
+| RN050 | Funcionalidades locais essenciais deverão permanecer disponíveis offline. | Implementação parcial |
+| RN051 | Operações compartilhadas pendentes deverão ser sincronizadas quando houver conexão. | Planejada |
+| RN052 | O sistema deverá indicar quando informações compartilhadas estiverem desatualizadas. | Planejada |
+| RN053 | Conflitos de sincronização deverão ser tratados sem sobrescrever silenciosamente informações críticas. | Planejada |
+
+## 14. Manutenção das regras
+
+Toda alteração relevante no comportamento do aplicativo deverá ser acompanhada pela atualização deste documento.
+
+As regras de negócio deverão servir como referência para implementação de funcionalidades, elaboração de testes e revisão de Pull Requests.
