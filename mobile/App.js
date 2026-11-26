@@ -1,5 +1,6 @@
-
 import React, { useEffect, useState } from 'react';
+
+import { CareProvider } from './src/contexts/CareContext';
 
 import {
   View,
@@ -100,13 +101,11 @@ export default function App() {
 
 
   return (
-
     <AuthProvider>
-
-      <AppNavigator />
-
+        <CareProvider>
+            <AppNavigator />
+        </CareProvider>
     </AuthProvider>
-
   );
 
 }

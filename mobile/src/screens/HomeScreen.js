@@ -19,6 +19,8 @@ import {
 
 import { useFocusEffect } from '@react-navigation/native';
 
+import CareProfileCard from '../components/CareProfileCard';
+
 import * as Network from 'expo-network';
 
 import { useAuth } from '../contexts/AuthContext';
@@ -597,6 +599,8 @@ export default function HomeScreen({ navigation }) {
         </Text>
 
       </View>
+
+      <CareProfileCard />
 
 
       {/* AVISO DE NOTIFICAÇÕES */}
