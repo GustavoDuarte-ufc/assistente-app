@@ -7,6 +7,8 @@ import {
     StyleSheet
 } from 'react-native';
 
+import CareTeamScreen from '../screens/CareTeamScreen';
+
 import {
     NavigationContainer
 } from '@react-navigation/native';
@@ -117,6 +119,12 @@ export default function AppNavigator() {
                         <Stack.Screen
                             name="Medicamento"
                             component={MedicamentoScreen}
+                        />
+
+                        <Stack.Screen
+                            name="CareTeam"
+                            component={CareTeamScreen}
+                            options={{ headerShown: false }}
                         />
 
                     </Stack.Group>

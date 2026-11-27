@@ -1,179 +1,552 @@
 import React from 'react';
 
 import {
-  render,
-  screen
+    render,
+    screen
 } from '@testing-library/react-native';
 
-import AppNavigator
-  from '../../src/navigation/AppNavigator';
+import AppNavigator from '../../src/navigation/AppNavigator';
 
-import { useAuth }
-  from '../../src/contexts/AuthContext';
+import { useAuth } from '../../src/contexts/AuthContext';
+
+import { useCare } from '../../src/contexts/CareContext';
+
+
+// MOCK DOS CONTEXTOS
 
 jest.mock('../../src/contexts/AuthContext', () => ({
-  useAuth: jest.fn()
+    useAuth: jest.fn()
 }));
 
-jest.mock('@react-navigation/native', () => ({
-
-  NavigationContainer: ({ children }) => children
-
+jest.mock('../../src/contexts/CareContext', () => ({
+    useCare: jest.fn()
 }));
+
+
+// MOCK DA NAVEGAÇÃO
+
+jest.mock('@react-navigation/native', () => {
+
+    const React = require('react');
+
+    const { View } = require('react-native');
+
+    return {
+
+        NavigationContainer: ({ children }) => (
+            <View>{children}</View>
+        )
+
+    };
+
+});
+
 
 jest.mock('@react-navigation/native-stack', () => {
 
-  const React = require('react');
+    const React = require('react');
 
-  const { Text } = require('react-native');
+    const { View, Text } = require('react-native');
 
-  return {
+    return {
 
-    createNativeStackNavigator: () => ({
+        createNativeStackNavigator: () => ({
 
-      Navigator: ({ children }) => children,
+            Navigator: ({ children }) => (
+                <View>{children}</View>
+            ),
 
-      Screen: ({ name }) => (
-        <Text>{name}</Text>
-      )
+            Group: ({ children }) => (
+                <View>{children}</View>
+            ),
 
-    })
+            Screen: ({ name }) => (
+                <Text testID={`rota-${name}`}>
+                    {name}
+                </Text>
+            )
 
-  };
+        })
+
+    };
 
 });
 
-jest.mock('../../src/screens/LoginScreen', () => ({
-  __esModule: true,
-  default: () => null
+
+// MOCK DAS TELAS
+
+jest.mock('../../src/screens/LoginScreen', () => () => null);
+
+jest.mock('../../src/screens/RegisterScreen', () => () => null);
+
+jest.mock('../../src/screens/HomeScreen', () => () => null);
+
+jest.mock('../../src/screens/MedicamentoScreen', () => () => null);
+
+jest.mock('../../src/screens/CareTeamScreen', () => () => null);
+
+jest.mock('../../src/screens/CareEnvironmentScreen', () => () => null);
+
+jest.mock('../../src/screens/ElderlyRegisterScreen', () => () => null);
+
+jest.mock('../../src/screens/AcceptInvitationScreen', () => () => null);
+
+jest.mock('../../src/screens/CareConnectionScreen', () => () => null);
+
+
+// MOCK DOS ÍCONES
+
+jest.mock('@expo/vector-icons', () => ({
+    MaterialCommunityIcons: () => null
 }));
 
 
-jest.mock('../../src/screens/RegisterScreen', () => ({
-  __esModule: true,
-  default: () => null
-}));
+// DADOS SIMULADOS
+
+const usuario = {
+    id: '674000000000000000000002',
+    nome: 'Ana Souza',
+    email: 'ana@teste.com'
+};
 
 
-jest.mock('../../src/screens/HomeScreen', () => ({
-  __esModule: true,
-  default: () => null
-}));
+const IDOSO_ID = '674000000000000000000001';
 
 
-jest.mock('../../src/screens/MedicamentoScreen', () => ({
-  __esModule: true,
-  default: () => null
-}));
+const estadoAuthInicial = {
+    autenticado: false,
+    inicializando: false,
+    usuario: null,
+    sessao: null
+};
+
+
+const estadoCareInicial = {
+    status: 'inativo',
+    carregando: false,
+    possuiVinculo: false,
+    idosoId: null,
+    idoso: null,
+    papel: null,
+    administrador: false,
+    cuidador: false,
+    modoOffline: false,
+    erro: null
+};
+
+
+// FUNÇÕES AUXILIARES
+
+function autenticarUsuario() {
+
+    useAuth.mockReturnValue({
+
+        ...estadoAuthInicial,
+
+        autenticado: true,
+
+        usuario,
+
+        sessao: {
+            token: 'token-de-teste',
+            usuario
+        }
+
+    });
+
+}
+
+
+function configurarVinculo(alteracoes = {}) {
+
+    useCare.mockReturnValue({
+
+        ...estadoCareInicial,
+
+        status: 'vinculado',
+
+        possuiVinculo: true,
+
+        idosoId: IDOSO_ID,
+
+        idoso: {
+            _id: IDOSO_ID,
+            nome: 'Maria da Silva'
+        },
+
+        papel: 'administrador',
+
+        administrador: true,
+
+        ...alteracoes
+
+    });
+
+}
+
+
+function verificarRotasPresentes(rotas) {
+
+    rotas.forEach(rota => {
+
+        expect(
+            screen.getByTestId(`rota-${rota}`)
+        ).toBeTruthy();
+
+    });
+
+}
+
+
+function verificarRotasAusentes(rotas) {
+
+    rotas.forEach(rota => {
+
+        expect(
+            screen.queryByTestId(`rota-${rota}`)
+        ).toBeNull();
+
+    });
+
+}
+
+
+const rotasPublicas = [
+    'Login',
+    'Cadastro'
+];
+
+
+const rotasPrivadas = [
+    'Home',
+    'Medicamento',
+    'CareTeam'
+];
+
+
+const rotasOnboarding = [
+    'CareEnvironment',
+    'ElderlyRegister',
+    'AcceptInvitation'
+];
+
+
+const todasRotas = [
+    ...rotasPublicas,
+    ...rotasPrivadas,
+    ...rotasOnboarding,
+    'Loading',
+    'CareConnection'
+];
+
+
+function verificarRotasExclusivas(rotasPermitidas) {
+
+    verificarRotasPresentes(rotasPermitidas);
+
+    verificarRotasAusentes(
+
+        todasRotas.filter(
+            rota => !rotasPermitidas.includes(rota)
+        )
+
+    );
+
+}
+
+
+// CONFIGURAÇÃO INICIAL
 
 beforeEach(() => {
 
-  jest.resetAllMocks();
+    jest.resetAllMocks();
+
+    useAuth.mockReturnValue({
+        ...estadoAuthInicial
+    });
+
+    useCare.mockReturnValue({
+        ...estadoCareInicial
+    });
 
 });
 
 
+// TESTES
+
 describe('AppNavigator', () => {
 
-  // TESTE 1 - Rotas públicas
+    test('deve disponibilizar apenas rotas públicas quando não autenticado', async () => {
 
-  test('Deve disponibilizar apenas as rotas públicas quando o usuário não estiver autenticado', async () => {
+        await render(<AppNavigator />);
 
-    useAuth.mockReturnValue({
-      autenticado: false,
-      inicializando: false
+        verificarRotasExclusivas(rotasPublicas);
+
     });
 
-    await render(<AppNavigator />);
 
-    expect(
-      screen.getByText('Login')
-    ).toBeOnTheScreen();
+    test('deve disponibilizar apenas rotas privadas para administrador vinculado', async () => {
 
-    expect(
-      screen.getByText('Cadastro')
-    ).toBeOnTheScreen();
+        autenticarUsuario();
 
-    expect(
-      screen.queryByText('Home')
-    ).toBeNull();
+        configurarVinculo();
 
-    expect(
-      screen.queryByText('Medicamento')
-    ).toBeNull();
+        await render(<AppNavigator />);
 
-    expect(
-      screen.queryByText('Carregando aplicativo...')
-    ).toBeNull();
+        verificarRotasExclusivas(rotasPrivadas);
 
-  });
-
-
-  // TESTE 2 - Rotas privadas
-
-  test('Deve disponibilizar apenas as rotas privadas quando o usuário estiver autenticado', async () => {
-
-    useAuth.mockReturnValue({
-      autenticado: true,
-      inicializando: false
     });
 
-    await render(<AppNavigator />);
 
-    expect(
-      screen.getByText('Home')
-    ).toBeOnTheScreen();
+    test('deve apresentar carregamento durante inicialização da autenticação', async () => {
 
-    expect(
-      screen.getByText('Medicamento')
-    ).toBeOnTheScreen();
+        useAuth.mockReturnValue({
 
-    expect(
-      screen.queryByText('Login')
-    ).toBeNull();
+            ...estadoAuthInicial,
 
-    expect(
-      screen.queryByText('Cadastro')
-    ).toBeNull();
+            inicializando: true
 
-    expect(
-      screen.queryByText('Carregando aplicativo...')
-    ).toBeNull();
+        });
 
-  });
+        await render(<AppNavigator />);
 
+        verificarRotasExclusivas(['Loading']);
 
-  // TESTE 3 - Inicialização
-
-  test('Deve apresentar o carregamento sem disponibilizar rotas durante a inicialização', async () => {
-
-    useAuth.mockReturnValue({
-      autenticado: false,
-      inicializando: true
     });
 
-    await render(<AppNavigator />);
 
-    expect(
-      screen.getByText('Carregando aplicativo...')
-    ).toBeOnTheScreen();
+    test('deve apresentar carregamento durante consulta do ambiente', async () => {
 
-    expect(
-      screen.queryByText('Login')
-    ).toBeNull();
+        autenticarUsuario();
 
-    expect(
-      screen.queryByText('Cadastro')
-    ).toBeNull();
+        useCare.mockReturnValue({
 
-    expect(
-      screen.queryByText('Home')
-    ).toBeNull();
+            ...estadoCareInicial,
 
-    expect(
-      screen.queryByText('Medicamento')
-    ).toBeNull();
+            status: 'carregando',
 
-  });
+            carregando: true
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(['Loading']);
+
+    });
+
+
+    test('deve aguardar consulta quando ambiente estiver inativo', async () => {
+
+        autenticarUsuario();
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(['Loading']);
+
+    });
+
+
+    test('deve apresentar onboarding para usuário sem vínculo', async () => {
+
+        autenticarUsuario();
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'sem_vinculo'
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasOnboarding);
+
+    });
+
+
+    test('deve disponibilizar rotas privadas para cuidador vinculado', async () => {
+
+        autenticarUsuario();
+
+        configurarVinculo({
+
+            papel: 'cuidador',
+
+            administrador: false,
+
+            cuidador: true
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasPrivadas);
+
+    });
+
+
+    test('deve permitir acesso offline quando existir vínculo local válido', async () => {
+
+        autenticarUsuario();
+
+        configurarVinculo({
+
+            modoOffline: true,
+
+            origem: 'local'
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasPrivadas);
+
+    });
+
+
+    test('deve apresentar tela de conexão quando não existir vínculo disponível offline', async () => {
+
+        autenticarUsuario();
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'offline',
+
+            modoOffline: true,
+
+            erro: 'Não foi possível consultar o ambiente.'
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(['CareConnection']);
+
+    });
+
+
+    test('deve apresentar tela de conexão quando a sessão estiver expirada', async () => {
+
+        autenticarUsuario();
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'sessao_expirada'
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(['CareConnection']);
+
+    });
+
+
+    test('deve apresentar tela de conexão quando ocorrer erro na consulta', async () => {
+
+        autenticarUsuario();
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'erro',
+
+            erro: 'Falha ao consultar ambiente.'
+
+        });
+
+        await render(<AppNavigator />);
+
+        verificarRotasExclusivas(['CareConnection']);
+
+    });
+
+
+    test('deve disponibilizar rotas privadas após criação ou aceitação do vínculo', async () => {
+
+        autenticarUsuario();
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'sem_vinculo'
+
+        });
+
+        const { rerender } = await render(
+            <AppNavigator />
+        );
+
+        verificarRotasExclusivas(rotasOnboarding);
+
+        configurarVinculo();
+
+        await rerender(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasPrivadas);
+
+    });
+
+
+    test('deve remover rotas privadas após logout', async () => {
+
+        autenticarUsuario();
+
+        configurarVinculo();
+
+        const { rerender } = await render(
+            <AppNavigator />
+        );
+
+        verificarRotasExclusivas(rotasPrivadas);
+
+        useAuth.mockReturnValue({
+            ...estadoAuthInicial
+        });
+
+        useCare.mockReturnValue({
+            ...estadoCareInicial
+        });
+
+        await rerender(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasPublicas);
+
+    });
+
+
+    test('deve remover rotas privadas após perda do vínculo', async () => {
+
+        autenticarUsuario();
+
+        configurarVinculo();
+
+        const { rerender } = await render(
+            <AppNavigator />
+        );
+
+        verificarRotasExclusivas(rotasPrivadas);
+
+        useCare.mockReturnValue({
+
+            ...estadoCareInicial,
+
+            status: 'sem_vinculo'
+
+        });
+
+        await rerender(<AppNavigator />);
+
+        verificarRotasExclusivas(rotasOnboarding);
+
+    });
 
 });

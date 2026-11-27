@@ -298,3 +298,87 @@ A arquitetura será expandida progressivamente conforme a implementação dos m�
 A integração de inteligência artificial será destinada à organização de relatórios, com revisão obrigatória do cuidador antes do armazenamento.
 
 Este documento deverá ser atualizado sempre que houver mudanças relevantes na arquitetura.
+
+## Gerenciamento da equipe de cuidado
+
+O gerenciamento da equipe permite consultar os membros vinculados ao mesmo ambiente de cuidado e realizar a remoção de cuidadores por usuários com permissão administrativa.
+
+### Estrutura mobile
+
+```text
+mobile/
+├── src/
+│   ├── screens/
+│   │   └── CareTeamScreen.js
+│   ├── components/
+│   │   ├── CareMemberCard.js
+│   │   └── CareTeamSummary.js
+│   ├── services/
+│   │   └── cuidadorService.js
+│   └── utils/
+│       └── equipeValidator.js
+└── __tests__/
+    ├── screens/
+    │   └── CareTeamScreen.test.js
+    ├── components/
+    │   ├── CareMemberCard.test.js
+    │   └── CareTeamSummary.test.js
+    ├── services/
+    │   └── cuidadorService.test.js
+    └── utils/
+        └── equipeValidator.test.js
+```
+
+### Responsabilidades
+
+| Componente | Responsabilidade |
+|---|---|
+| CareTeamScreen | Orquestração da interface, consultas, remoções e estados de carregamento. |
+| CareMemberCard | Apresentação individual dos membros da equipe. |
+| CareTeamSummary | Apresentação dos indicadores da equipe. |
+| cuidadorService | Comunicação com a API REST. |
+| equipeValidator | Validação estrutural, identidade e consistência das permissões. |
+| AuthContext | Disponibilização da sessão autenticada. |
+| CareContext | Disponibilização do ambiente de cuidado e das permissões locais. |
+
+### Endpoints utilizados
+
+| Método | Endpoint | Autorização |
+|---|---|---|
+| GET | /api/cuidadores | Administrador e cuidador vinculados |
+| DELETE | /api/cuidadores/:id | Administrador |
+
+### Controle de concorrência e ciclo de vida
+
+A tela utiliza referências persistentes com `useRef` para controlar consultas, confirmações e operações de remoção.
+
+O gerenciamento de foco é realizado com `useFocusEffect`, permitindo invalidar operações pertencentes a ciclos anteriores da tela.
+
+As confirmações de remoção são vinculadas ao ciclo de vida e à consulta que originou a apresentação da equipe.
+
+Quando uma remoção iniciada em um ciclo anterior termina com a tela novamente focada, uma nova consulta é realizada utilizando a função de consulta do ciclo atual.
+
+Os controles permanecem bloqueados durante a remoção e a atualização correspondente.
+
+### Segurança
+
+- A autenticação utiliza JWT.
+- A autorização definitiva é responsabilidade do backend.
+- As respostas da API são validadas antes de serem disponibilizadas à interface.
+- Inconsistências de identidade, estrutura ou permissões impedem a apresentação da equipe.
+- Respostas antigas não devem sobrescrever consultas mais recentes.
+- A remoção não utiliza atualização otimista da lista.
+
+### Conectividade
+
+A consulta e a remoção de membros exigem conexão com a internet.
+
+Em caso de indisponibilidade de rede, a interface informa a falha e permite uma nova tentativa quando a conexão for restabelecida.
+
+### Limitações conhecidas
+
+- O gerenciamento da equipe não possui persistência offline própria.
+- A proteção contra operações concorrentes está limitada à instância da tela.
+- A revogação de permissões em tempo real não está implementada.
+- Os testes automatizados da interface utilizam serviços e navegação simulados.
+- A cobertura automatizada de autorização do backend permanece como atividade futura.

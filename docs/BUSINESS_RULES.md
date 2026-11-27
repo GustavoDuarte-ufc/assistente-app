@@ -141,3 +141,23 @@ A administração de medicamentos deverá respeitar as orientações dos profiss
 Toda alteração relevante no comportamento do aplicativo deverá ser acompanhada pela atualização deste documento.
 
 As regras de negócio deverão servir como referência para implementação de funcionalidades, elaboração de testes e revisão de Pull Requests.
+
+## Regras de negócio — Gerenciamento da equipe
+
+| Identificador | Regra |
+|---|---|
+| RN-EQ-01 | Cada ambiente de cuidado deve possuir exatamente um administrador. |
+| RN-EQ-02 | Um ambiente de cuidado pode possuir múltiplos cuidadores. |
+| RN-EQ-03 | Os membros podem consultar apenas a equipe do ambiente ao qual estão vinculados. |
+| RN-EQ-04 | Somente o administrador pode remover cuidadores. |
+| RN-EQ-05 | O administrador não pode remover a si mesmo por meio do gerenciamento da equipe. |
+| RN-EQ-06 | A remoção de um cuidador encerra seu vínculo com o ambiente, sem excluir sua conta. |
+| RN-EQ-07 | A remoção exige confirmação explícita do administrador. |
+| RN-EQ-08 | A consulta e a remoção de membros exigem conexão com a internet. |
+| RN-EQ-09 | As permissões retornadas pelo servidor devem ser consistentes com as permissões do contexto local para apresentação da equipe. |
+| RN-EQ-10 | Uma confirmação antiga não pode autorizar uma remoção após mudança de ciclo, consulta ou permissão. |
+| RN-EQ-11 | A interface deve impedir remoções simultâneas dentro da mesma instância da tela. |
+| RN-EQ-12 | A conclusão de uma remoção deve ser seguida de uma tentativa de atualização da equipe. |
+| RN-EQ-13 | O sucesso completo da remoção exige confirmação da resposta do servidor e da ausência do cuidador na equipe atualizada. |
+| RN-EQ-14 | Resultados não confirmados não devem provocar repetição automática da solicitação DELETE. |
+| RN-EQ-15 | O backend é a autoridade definitiva para validar permissões e vínculos. |

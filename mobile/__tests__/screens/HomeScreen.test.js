@@ -5,6 +5,8 @@ import {
   AppState
 } from 'react-native';
 
+import { useCare } from '../../src/contexts/CareContext';
+
 import {
   render,
   screen,
@@ -35,6 +37,14 @@ jest.mock('../../src/contexts/AuthContext', () => ({
 // Mock da conexão com a internet
 jest.mock('expo-network', () => ({
   useNetworkState: jest.fn()
+}));
+
+jest.mock('../../src/contexts/CareContext', () => ({
+    useCare: jest.fn()
+}));
+
+jest.mock('@expo/vector-icons', () => ({
+    MaterialCommunityIcons: () => null
 }));
 
 
@@ -101,6 +111,39 @@ const navigation = {
 beforeEach(() => {
 
   jest.resetAllMocks();
+
+  useCare.mockReturnValue({
+
+    idoso: {
+        _id: '674000000000000000000001',
+        nome: 'Maria da Silva'
+    },
+
+    idosoId: '674000000000000000000001',
+
+    papel: 'administrador',
+
+    status: 'vinculado',
+
+    possuiVinculo: true,
+
+    administrador: true,
+
+    cuidador: false,
+
+    carregando: false,
+
+    modoOffline: false,
+
+    origem: 'servidor',
+
+    atualizadoEm: Date.now(),
+
+    erro: null,
+
+    atualizarAmbiente: jest.fn().mockResolvedValue(undefined)
+
+  });
 
   // Usuário autenticado
   useAuth.mockReturnValue({
