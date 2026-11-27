@@ -38,7 +38,7 @@ export default function HomeScreen({ navigation }) {
 
   // AUTENTICAÇÃO
 
-  const { usuario, fazerLogout } = useAuth();
+  const { usuario, sessao, fazerLogout } = useAuth();
 
 
   // CONEXÃO COM A INTERNET
@@ -534,8 +534,13 @@ export default function HomeScreen({ navigation }) {
 
     }
 
-}
+  }
 
+  function abrirEquipe() {
+
+    navigation.navigate('CareTeam');
+
+  }
 
   return (
 
@@ -602,6 +607,20 @@ export default function HomeScreen({ navigation }) {
 
       <CareProfileCard />
 
+      <TouchableOpacity
+          testID="home-equipe"
+          accessibilityRole="button"
+          accessibilityLabel="Minha equipe"
+          style={styles.botaoEquipe}
+          onPress={abrirEquipe}
+          disabled={ocupado}
+      >
+
+          <Text style={styles.textoBotaoEquipe}>
+              Minha equipe
+          </Text>
+
+      </TouchableOpacity>
 
       {/* AVISO DE NOTIFICAÇÕES */}
 
@@ -917,6 +936,22 @@ const styles = StyleSheet.create({
   textoVazio: {
     textAlign: 'center',
     color: '#64748B'
+  },
+
+  botaoEquipe: {
+    backgroundColor: '#E0EEE6',
+    borderWidth: 1,
+    borderColor: '#205B4E',
+    borderRadius: 12,
+    padding: 14,
+    alignItems: 'center',
+    marginBottom: 16
+  },
+
+  textoBotaoEquipe: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: '#205B4E'
   }
 
 });
