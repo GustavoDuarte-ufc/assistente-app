@@ -5,12 +5,11 @@ Backend em **FastAPI** para receber relatos de cuidadores por texto ou
 ------------------------------------------------------------------------
 ## Inicialização rápida --- Windows CMD
 
-A partir da raiz `Aula_desafio_final`:
+A partir da raiz `agente_de_ia`:
 
 ``` cmd
-cd agent_de_ia
 .venv\Scripts\activate.bat
-cd ..
+
 python -m uvicorn agent_de_ia.app.main:app --reload
 ```
 
@@ -49,19 +48,19 @@ não substitui avaliação profissional.
 
 ## 2. Tecnologias
 
-  Tecnologia                    Utilização
+  Tecnologia                   | Utilização
   ----------------------------- ----------------------------------------------
-  Python                        Linguagem do backend
-  FastAPI                       Construção da API
-  Uvicorn                       Servidor ASGI
-  Pydantic                      Validação dos dados
-  python-dotenv                 Leitura do `.env`
-  Groq SDK                      Integração com serviço de transcrição
-  OpenAI Python SDK             Cliente compatível com a API de chat da Groq
-  Whisper `whisper-large-v3`    Transcrição de áudio
-  GPT-OSS configurado na Groq   Interpretação dos relatos
-  HTML, CSS e JavaScript        Interface de testes
-  MediaRecorder API             Gravação pelo navegador
+  Python                       | Linguagem do backend
+  FastAPI                      | Construção da API
+  Uvicorn                      | Servidor ASGI
+  Pydantic                     | Validação dos dados
+  python-dotenv                | Leitura do `.env`
+  Groq SDK                     | Integração com serviço de transcrição
+  OpenAI Python SDK            | Cliente compatível com a API de chat da Groq
+  Whisper `whisper-large-v3`   | Transcrição de áudio
+  GPT-OSS configurado na Groq  | Interpretação dos relatos
+  HTML, CSS e JavaScript       | Interface de testes
+  MediaRecorder API            | Gravação pelo navegador
 
 ## 3. Pré-requisitos
 
@@ -85,6 +84,8 @@ Estrutura de referência:
 
 ``` text
 agent_de_ia/
+  ├── Dcoumentacao_Projeto_Agente_Acompanhamento_v2.pdf
+  ├── readme.md
   ├── .env.example
   ├── requirements.txt
   └── app/
@@ -232,11 +233,7 @@ Não ignore `requirements.txt` nem `.env.example`.
 
 ## 8. Executar o agente
 
-Com o ambiente virtual ativo, volte para a raiz `Aula_desafio_final`:
-
-``` cmd
-cd ..
-```
+Com o ambiente virtual ativo na raiz do projeto `agent_de_ia`:
 
 Execute:
 
@@ -245,16 +242,16 @@ python -m uvicorn agent_de_ia.app.main:app --reload
 ```
 
 O comando acima deve ser executado a partir da raiz
-`Aula_desafio_final`, conforme os imports utilizados no projeto.
+`agent_de_ia`, conforme os imports utilizados no projeto.
 
 ### Endereços locais
 
-  Recurso                             URL
+  Recurso                            | URL
   ----------------------------------- ------------------------------
-  Página inicial da API               http://127.0.0.1:8000/
-  Health check                        http://127.0.0.1:8000/health
-  Swagger / documentação interativa   http://127.0.0.1:8000/docs
-  Interface de testes                 http://127.0.0.1:8000/test
+  Página inicial da API              | http://127.0.0.1:8000/
+  Health check                       | http://127.0.0.1:8000/health
+  Swagger / documentação interativa  | http://127.0.0.1:8000/docs
+  Interface de testes                | http://127.0.0.1:8000/test
 
 A rota `/test` depende de o `main.py` configurar o serviço da página
 HTML/arquivos estáticos. Se retornar 404, confira a configuração e o
@@ -306,11 +303,11 @@ A rota valida os campos e chama `normalize_message()`. O resultado é um
 
 Recebe `multipart/form-data`, não JSON.
 
-  Campo            Tipo         Descrição
+  Campo           |Tipo         |Descrição
   ---------------- ------------ ----------------------------
-  `patient_id`     Form/texto   Identificador do paciente.
-  `caregiver_id`   Form/texto   Identificador do cuidador.
-  `file`           Arquivo      Arquivo de áudio.
+  `patient_id`    | Form/texto  | Identificador do paciente.
+  `caregiver_id`  | Form/texto  | Identificador do cuidador.
+  `file`          | Arquivo     | Arquivo de áudio.
 
 O endpoint documentado no projeto prevê limite de 20 MB e extensões
 `.wav`, `.mp3`, `.m4a`, `.ogg`, `.opus`, `.webm` e `.flac`.
@@ -354,51 +351,51 @@ dependem de estarem efetivamente presentes no schema e no prompt local.
 Os códigos internos podem permanecer em inglês; a interface apresenta
 rótulos em português.
 
-  -----------------------------------------------------------------------
-  Código                  Nome apresentado        Conteúdo esperado
-  ----------------------- ----------------------- -----------------------
-  `general`               Estado geral            Comportamento,
+--------------------------------------------------------------------------
+  Código                 |Nome apresentado       |Conteúdo esperado
+-------------------------- ----------------------- -----------------------
+  `general`              |Estado geral           |Comportamento,
                                                   disposição e queixas
                                                   relatadas.
 
-  `feeding`               Alimentação             Refeições, aceitação e
+  `feeding`              |Alimentação            |Refeições, aceitação e
                                                   recusa alimentar.
 
-  `hydration`             Hidratação              Ingestão de água e
+  `hydration`            |Hidratação             |Ingestão de água e
                                                   outros líquidos.
 
-  `mobility`              Mobilidade              Movimentação e
+  `mobility`             |Mobilidade             |Movimentação e
                                                   transferências.
 
-  `positioning`           Posicionamento          Mudanças e manutenção
+  `positioning`          |Posicionamento         |Mudanças e manutenção
                                                   de posição.
 
-  `sleep`                 Sono e descanso         Sono, repouso e
+  `sleep`                |Sono e descanso        |Sono, repouso e
                                                   despertares.
 
-  `elimination`           Eliminações             Informações sobre
+  `elimination`          |Eliminações            |Informações sobre
                                                   eliminações.
 
-  `skin_hygiene`          Pele e higiene          Higiene, condição da
+  `skin_hygiene`         |Pele e higiene         |Higiene, condição da
                                                   pele e feridas
                                                   relatadas.
 
-  `medication`            Medicação               Registro do que foi
+  `medication`           |Medicação              |Registro do que foi
                                                   relatado como
                                                   administrado.
 
-  `vital_signs`           Sinais vitais           Medições relatadas, com
+  `vital_signs`          |Sinais vitais          |Medições relatadas, com
                                                   valor, unidade e
                                                   horário quando
                                                   disponíveis.
 
-  `incident`              Intercorrências         Quedas e outros eventos
+  `incident`             |Intercorrências        |Quedas e outros eventos
                                                   relatados.
 
-  `other`                 Outros registros        Informações que não se
+  `other`                |Outros registros       |Informações que não se
                                                   encaixam nas demais
                                                   categorias.
-  -----------------------------------------------------------------------
+--------------------------------------------------------------------------
 
 Ao alterar categorias, alinhe `interpretation_schema.py`, o prompt do
 modelo e os rótulos da interface.
