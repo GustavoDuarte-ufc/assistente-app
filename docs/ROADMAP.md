@@ -50,7 +50,7 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 
 ## Etapa 03 — Estrutura colaborativa
 
-**Status:** Em desenvolvimento.
+**\*\*Status:\*\*** Em desenvolvimento.
 
 ### 3.1 — Modelagem e regras de negócio
 
@@ -86,6 +86,16 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 - [x] Endpoint de cancelamento de convites.
 - [x] Controle de permissões administrativas.
 - [x] Utilização de transações nas operações críticas.
+- [x] Identificação do ambiente e resumo por status na listagem.
+- [x] Estado persistente `expirado` e expiração sob demanda.
+- [x] Prevenção de duplicidades por ambiente e destinatário.
+- [x] Índice único parcial `unique_convite_pendente`.
+- [x] Tratamento de conflitos de unicidade com HTTP 409.
+- [x] Tratamento de convites vencidos com HTTP 410 nas operações aplicáveis.
+- [x] Testes de concorrência na criação e isolamento entre ambientes (TC01 a TC06).
+- [x] Validação essencial do backend.
+- [ ] Confirmação quantitativa da auditoria TC07 (critérios complementares confirmados).
+- [ ] Finalização da documentação e versionamento do backend de convites.
 
 #### Gerenciamento da equipe
 
@@ -96,6 +106,8 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 - [x] Endpoint de remoção de cuidadores.
 - [x] Proteção contra remoção do administrador.
 - [x] Desvinculação do cuidador sem exclusão da conta.
+- [x] Tratamento transacional de convites válidos e vencidos durante a remoção.
+- [x] Validação essencial da remoção após a alteração.
 - [x] Controle de acesso por ambiente de cuidado.
 - [x] Validação manual dos endpoints.
 - [ ] Ampliação da cobertura automatizada do backend.
@@ -169,20 +181,20 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 - [x] Testes automatizados de integração da interface.
 - [x] Análise de cobertura.
 - [x] Testes manuais no Android.
-- [ ] Revisão final da documentação.
-- [ ] Integração da funcionalidade à branch develop.
+- [x] Revisão final da documentação.
+- [x] Integração da funcionalidade à branch develop.
 
 #### Gerenciamento de convites de cuidadores
 
-**Próxima funcionalidade.**
+**Próxima funcionalidade mobile. Backend validado nos cenários essenciais, com pendências complementares registradas.**
 
-- [ ] Implementação do serviço de convites.
+- [ ] Ampliação do serviço de convites (aceitação já implementada).
 - [ ] Implementação da tela de gerenciamento de convites.
 - [ ] Apresentação do resumo dos convites.
 - [ ] Consulta dos convites existentes.
 - [ ] Identificação dos estados dos convites.
 - [ ] Interface de criação de convites.
-- [ ] Geração e apresentação do código de convite.
+- [ ] Apresentação do código gerado pelo backend.
 - [ ] Compartilhamento do código de convite.
 - [ ] Cancelamento de convites pendentes.
 - [ ] Controle de permissões administrativas.
@@ -220,7 +232,12 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 - [x] Testes de concorrência e ciclo de vida da tela.
 - [ ] Validação automatizada de acesso sem autenticação no backend.
 - [ ] Validação automatizada de acesso com token inválido no backend.
-- [ ] Validação automatizada de isolamento entre ambientes no backend.
+- [x] Validação de isolamento de convites entre ambientes por scripts de integração.
+- [ ] Validação automatizada complementar de isolamento entre ambientes no backend.
+- [ ] Teste específico do tratamento do erro E11000.
+- [ ] Testes de aceitação concorrente de convites entre ambientes.
+- [ ] Testes automatizados de expiração durante a remoção de cuidadores.
+- [ ] Testes de reversão de transações.
 - [ ] Revisão final das permissões colaborativas.
 - [ ] Revisão da consistência entre backend e mobile.
 - [ ] Testes finais com múltiplos cuidadores.
@@ -233,6 +250,8 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 
 Última validação registrada: 27/11/2026.
 
+Os resultados do backend foram confirmados pelo responsável pelo projeto e são contabilizados separadamente dos testes automatizados mobile.
+
 | Indicador | Resultado |
 |---|---:|
 | Suítes automatizadas mobile | 23 |
@@ -240,6 +259,14 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 | Testes da CareTeamScreen | 84 |
 | Testes unitários do equipeValidator | 134 |
 | Testes manuais finais da equipe | 25 |
+| Cenários de concorrência e isolamento aprovados | 6 (TC01 a TC06) |
+| Requisições POST de criação nos cenários TC01 a TC06 | 37 |
+| Convites criados nesses cenários | 8 |
+| Duplicidades bloqueadas | 29 |
+| Cancelamentos indevidos entre ambientes bloqueados | 2 |
+| Critérios complementares da auditoria TC07 | 6/6 |
+| Auditoria quantitativa TC07 | Pendente de confirmação |
+| Validação essencial do backend após revisão | Aprovada |
 
 #### Cobertura dos arquivos de gerenciamento da equipe
 
@@ -263,8 +290,8 @@ Os percentuais correspondem aos arquivos selecionados do gerenciamento da equipe
 | Aceitação de convites | Concluída |
 | Contexto de cuidado | Concluída |
 | Navegação definitiva | Concluída |
-| Gerenciamento da equipe | Validado, aguardando integração |
-| Gerenciamento de convites | Planejada |
+| Gerenciamento da equipe | Concluído e integrado à develop |
+| Gerenciamento de convites | Próxima implementação mobile |
 | Revisão da persistência e funcionamento offline | Planejada |
 | Testes finais de integração | Planejada |
 
@@ -447,17 +474,29 @@ Esta frente acompanha todas as etapas do desenvolvimento.
 Cada funcionalidade deverá atender aos seguintes critérios antes de ser considerada concluída:
 
 - Implementação funcional.
+
 - Validação das regras de negócio.
+
 - Tratamento adequado de erros.
+
 - Controle de acesso proporcional à funcionalidade.
+
 - Testes automatizados aplicáveis.
+
 - Testes manuais aplicáveis.
+
 - Ausência de regressões conhecidas nos fluxos validados.
+
 - Documentação atualizada.
+
 - Revisão de segurança proporcional à funcionalidade.
+
 - Registro das limitações conhecidas.
+
 - Commit seguindo o padrão estabelecido.
+
 - Pull Request revisado.
+
 - Integração ao fluxo de desenvolvimento.
 
 ### Metas de cobertura

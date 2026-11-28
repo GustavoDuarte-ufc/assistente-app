@@ -69,6 +69,45 @@ async function criarConvite(req, res) {
             });
         }
 
+        // Verificar se já existe um convite pendente válido
+        const agora = new Date();
+
+        // Atualizar convites pendentes que já expiraram
+        await Convite.updateMany(
+            {
+                idosoId: usuario.idosoId,
+                email: emailNormalizado,
+                status: 'pendente',
+                expiraEm: {
+                    $lte: agora
+                }
+            },
+            {
+                $set: {
+                    status: 'expirado'
+                }
+            },
+            {
+                runValidators: true
+            }
+        );
+
+        // Verificar se já existe um convite pendente válido
+        const conviteExistente = await Convite.exists({
+            idosoId: usuario.idosoId,
+            email: emailNormalizado,
+            status: 'pendente',
+            expiraEm: {
+                $gt: agora
+            }
+        });
+
+        if (conviteExistente) {
+            return res.status(409).json({
+                mensagem: 'Já existe um convite pendente válido para este usuário.'
+            });
+        }
+
         const codigo = crypto.randomBytes(32).toString('hex');
 
         const expiraEm = new Date(
@@ -95,6 +134,19 @@ async function criarConvite(req, res) {
         });
 
     } catch (erro) {
+
+        // Tratar duplicidade de convites pendentes
+        if (
+            erro.code === 11000 &&
+            erro.keyPattern?.idosoId === 1 &&
+            erro.keyPattern?.email === 1 &&
+            Object.keys(erro.keyPattern).length === 2
+        ) {
+            return res.status(409).json({
+                mensagem: 'Já existe um convite pendente válido para este usuário.'
+            });
+        }
+
         console.error('Erro ao criar convite:', erro.name);
 
         return res.status(500).json({
@@ -138,6 +190,10 @@ async function aceitarConvite(req, res) {
 
             if (!convite) {
                 throw erroNegocio(404, 'Convite não encontrado.');
+            }
+
+            if (convite.status === 'expirado') {
+                throw erroNegocio(410, 'Convite expirado.');
             }
 
             if (convite.status !== 'pendente') {
@@ -305,6 +361,7 @@ async function listarConvites(req, res) {
         }
 
         return res.status(200).json({
+            idosoId: usuario.idosoId.toString(),
             total: convitesFormatados.length,
             resumo,
             convites: convitesFormatados
@@ -370,6 +427,12 @@ async function cancelarConvite(req, res) {
             if (!conviteExistente) {
                 return res.status(404).json({
                     mensagem: 'Convite não encontrado.'
+                });
+            }
+
+            if (conviteExistente.status === 'expirado') {
+                return res.status(410).json({
+                    mensagem: 'Este convite já expirou.'
                 });
             }
 

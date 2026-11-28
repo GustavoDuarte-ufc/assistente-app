@@ -29,7 +29,12 @@ const conviteSchema = new mongoose.Schema({
 
     status: {
         type: String,
-        enum: ['pendente', 'aceito', 'cancelado'],
+        enum: [
+            'pendente',
+            'aceito',
+            'cancelado',
+            'expirado'
+        ],
         default: 'pendente'
     },
 
@@ -54,10 +59,26 @@ const conviteSchema = new mongoose.Schema({
     collection: 'convites'
 });
 
+// Índice para consultas de convites
 conviteSchema.index({
     idosoId: 1,
     email: 1,
     status: 1
 });
+
+// Garantir apenas um convite pendente por destinatário e ambiente
+conviteSchema.index(
+    {
+        idosoId: 1,
+        email: 1
+    },
+    {
+        name: 'unique_convite_pendente',
+        unique: true,
+        partialFilterExpression: {
+            status: 'pendente'
+        }
+    }
+);
 
 module.exports = mongoose.model('Convite', conviteSchema);

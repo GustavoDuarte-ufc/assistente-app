@@ -382,3 +382,35 @@ Em caso de indisponibilidade de rede, a interface informa a falha e permite uma 
 - A revogação de permissões em tempo real não está implementada.
 - Os testes automatizados da interface utilizam serviços e navegação simulados.
 - A cobertura automatizada de autorização do backend permanece como atividade futura.
+
+## Integridade e concorrência dos convites
+
+A coleção `convites` utiliza os seguintes índices:
+
+| Índice | Responsabilidade |
+|---|---|
+| `_id_` | Identificação única dos documentos |
+| `tokenHash_1` | Unicidade dos hashes |
+| `idosoId_1_email_1_status_1` | Otimização das consultas |
+| `unique_convite_pendente` | Prevenção de convites pendentes duplicados |
+
+O índice `unique_convite_pendente` é composto pelos campos `idosoId` e `email`, com unicidade aplicada exclusivamente aos documentos cujo status é `pendente`.
+
+A prevenção de duplicidades ocorre em duas camadas:
+
+1. Validação de negócio no controller.
+2. Restrição de unicidade no MongoDB.
+
+Conflitos de unicidade relacionados ao índice composto são tratados com HTTP 409.
+
+O índice não realiza expiração automática. Convites pendentes vencidos são atualizados durante as operações previstas pelas regras de negócio.
+
+A aceitação de convites e a remoção de cuidadores utilizam transações do MongoDB para preservar a consistência dos registros.
+
+### Scripts de validação
+
+- `backend/scripts/testarConcorrenciaConvites.js`
+- `backend/scripts/testarDestinatariosDiferentes.js`
+- `backend/scripts/testarIsolamentoConvites.js`
+
+Os scripts executam requisições reais contra a API e devem ser utilizados exclusivamente com contas e ambientes de teste. Os registros criados não são removidos automaticamente.
