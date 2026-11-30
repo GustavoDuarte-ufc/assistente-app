@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import CareTeamScreen from '../screens/CareTeamScreen';
+import CareInvitationsScreen from '../screens/CareInvitationsScreen';
 
 import {
     NavigationContainer
@@ -65,7 +66,8 @@ export default function AppNavigator() {
         status,
         carregando,
         possuiVinculo,
-        idosoId
+        idosoId,
+        administrador
     } = useCare();
 
     const verificandoAmbiente =
@@ -126,6 +128,14 @@ export default function AppNavigator() {
                             component={CareTeamScreen}
                             options={{ headerShown: false }}
                         />
+
+                        {administrador && (
+                            <Stack.Screen
+                                name="CareInvitations"
+                                component={CareInvitationsScreen}
+                                options={{ headerShown: false }}
+                            />
+                        )}
 
                     </Stack.Group>
 
