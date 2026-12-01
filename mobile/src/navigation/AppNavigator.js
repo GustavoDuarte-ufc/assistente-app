@@ -27,7 +27,7 @@ import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 
 import CareEnvironmentScreen from '../screens/CareEnvironmentScreen';
-import ElderlyRegisterScreen from '../screens/ElderlyRegisterScreen';
+import ElderlyRegisterScreen from '../screens/ElderlyregisterScreen';
 import AcceptInvitationScreen from '../screens/AcceptInvitationScreen';
 import CareConnectionScreen from '../screens/CareConnectionScreen';
 
