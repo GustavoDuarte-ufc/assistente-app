@@ -1,3 +1,4 @@
+import { spacing, radius, typography } from '../theme/tokens';
 import React, {
     useState,
     useCallback,
@@ -955,7 +956,7 @@ const styles = StyleSheet.create({
 
     header: {
         backgroundColor: colors.primary,
-        paddingHorizontal: 20,
+        paddingHorizontal: spacing.xl,
         paddingBottom: 24
     },
 
@@ -978,7 +979,7 @@ const styles = StyleSheet.create({
     },
 
     titulo: {
-        fontSize: 28,
+        fontSize: typography.title,
         fontWeight: '700',
         color: colors.white,
         marginBottom: 6
@@ -992,7 +993,7 @@ const styles = StyleSheet.create({
     lista: {
         flexGrow: 1,
         backgroundColor: colors.background,
-        padding: 20,
+        padding: spacing.xl,
         paddingBottom: 30
     },
 
@@ -1019,7 +1020,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.primaryLight,
-        borderRadius: 12,
+        borderRadius: radius.md,
         padding: 15,
         marginTop: 14,
         gap: 10
@@ -1027,7 +1028,7 @@ const styles = StyleSheet.create({
 
     textoOrientacao: {
         flex: 1,
-        fontSize: 13,
+        fontSize: typography.caption,
         lineHeight: 20,
         color: colors.primary
     },
@@ -1049,7 +1050,7 @@ const styles = StyleSheet.create({
     },
 
     tituloErro: {
-        fontSize: 20,
+        fontSize: typography.heading,
         fontWeight: '700',
         color: colors.text,
         textAlign: 'center'
@@ -1057,7 +1058,7 @@ const styles = StyleSheet.create({
 
     botao: {
         backgroundColor: colors.primary,
-        borderRadius: 12,
+        borderRadius: radius.md,
         paddingVertical: 14,
         paddingHorizontal: 25
     },
@@ -1073,7 +1074,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.white,
-        borderRadius: 14,
+        borderRadius: radius.lg,
         borderWidth: 1,
         borderColor: '#DCE8E2',
         padding: 15,
@@ -1084,7 +1085,7 @@ const styles = StyleSheet.create({
     iconeConvites: {
         width: 46,
         height: 46,
-        borderRadius: 12,
+        borderRadius: radius.md,
         backgroundColor: colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center'
@@ -1095,7 +1096,7 @@ const styles = StyleSheet.create({
     },
 
     tituloConvites: {
-        fontSize: 15,
+        fontSize: typography.body,
         fontWeight: '700',
         color: colors.primary,
         marginBottom: 4

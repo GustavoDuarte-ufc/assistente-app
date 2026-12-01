@@ -1,3 +1,4 @@
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState, useRef } from 'react';
 import { useCare } from '../contexts/CareContext';
 
@@ -330,7 +331,7 @@ const styles = StyleSheet.create({
 
     header: {
         backgroundColor: colors.primary,
-        paddingHorizontal: 24,
+        paddingHorizontal: spacing.xl,
         paddingTop: 16,
         paddingBottom: 30,
         borderBottomLeftRadius: 28,
@@ -351,21 +352,21 @@ const styles = StyleSheet.create({
     },
 
     headerTitle: {
-        fontSize: 28,
+        fontSize: typography.title,
         fontWeight: '700',
         color: colors.white,
         marginBottom: 10
     },
 
     headerDescription: {
-        fontSize: 15,
+        fontSize: typography.body,
         lineHeight: 22,
         color: colors.primaryLight
     },
 
     content: {
         flex: 1,
-        padding: 20
+        padding: spacing.xl
     },
 
     profile: {
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
 
     form: {
         backgroundColor: colors.surface,
-        borderRadius: 20,
+        borderRadius: radius.xl,
         borderWidth: 1,
         borderColor: colors.border,
         padding: 18,
@@ -408,11 +409,11 @@ const styles = StyleSheet.create({
     input: {
         borderWidth: 1,
         borderColor: colors.border,
-        borderRadius: 12,
+        borderRadius: radius.md,
         paddingHorizontal: 14,
         paddingVertical: 13,
         minHeight: 50,
-        fontSize: 15,
+        fontSize: typography.body,
         color: colors.text,
         marginBottom: 20
     },
@@ -422,7 +423,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 1,
         borderColor: colors.border,
-        borderRadius: 12,
+        borderRadius: radius.md,
         paddingHorizontal: 14,
         marginBottom: 20
     },
@@ -430,7 +431,7 @@ const styles = StyleSheet.create({
     dateInput: {
         flex: 1,
         minHeight: 50,
-        fontSize: 15,
+        fontSize: typography.body,
         color: colors.text
     },
 
@@ -451,8 +452,8 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         gap: 12,
         backgroundColor: colors.primaryLight,
-        padding: 16,
-        borderRadius: 14,
+        padding: spacing.lg,
+        borderRadius: radius.lg,
         marginBottom: 24
     },
 
@@ -469,13 +470,13 @@ const styles = StyleSheet.create({
 
     infoDescription: {
         color: colors.textSecondary,
-        fontSize: 13,
+        fontSize: typography.caption,
         lineHeight: 19
     },
 
     button: {
         backgroundColor: colors.primary,
-        borderRadius: 12,
+        borderRadius: radius.md,
         minHeight: 54,
         padding: 14,
         flexDirection: 'row',
@@ -490,7 +491,7 @@ const styles = StyleSheet.create({
 
     buttonText: {
         color: colors.white,
-        fontSize: 15,
+        fontSize: typography.body,
         fontWeight: '700'
     },
 

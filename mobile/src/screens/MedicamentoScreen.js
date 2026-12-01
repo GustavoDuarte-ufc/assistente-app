@@ -1,3 +1,5 @@
+import { colors } from '../theme/colors';
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState, useEffect } from 'react';
 
 import {
@@ -347,11 +349,11 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#F5F7FB'
+    backgroundColor: colors.background
   },
 
   conteudo: {
-    padding: 20,
+    padding: spacing.xl,
     paddingBottom: 40
   },
 
@@ -359,21 +361,21 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20
+    padding: spacing.xl
   },
 
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: colors.text,
     marginBottom: 8
   },
 
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
     padding: 14,
     fontSize: 16,
     marginBottom: 20
@@ -385,15 +387,15 @@ const styles = StyleSheet.create({
   },
 
   botao: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 10,
+    backgroundColor: colors.primary,
+    padding: spacing.lg,
+    borderRadius: radius.md,
     alignItems: 'center',
     marginTop: 10
   },
 
   textoBotao: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: 'bold'
   }

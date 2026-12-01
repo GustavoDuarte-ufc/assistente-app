@@ -1,3 +1,4 @@
+import { spacing, radius, typography } from '../theme/tokens';
 
 import React, {
     useState,
@@ -897,7 +898,7 @@ const styles = StyleSheet.create({
 
     header: {
         backgroundColor: colors.primary,
-        paddingHorizontal: 20,
+        paddingHorizontal: spacing.xl,
         paddingBottom: 24
     },
 
@@ -920,7 +921,7 @@ const styles = StyleSheet.create({
     },
 
     titulo: {
-        fontSize: 28,
+        fontSize: typography.title,
         fontWeight: '700',
         color: colors.white,
         marginBottom: 6
@@ -938,19 +939,19 @@ const styles = StyleSheet.create({
 
     lista: {
         flexGrow: 1,
-        padding: 20,
+        padding: spacing.xl,
         paddingBottom: 30
     },
 
     apresentacao: {
         backgroundColor: colors.primary,
-        borderRadius: 16,
-        padding: 20,
+        borderRadius: radius.lg,
+        padding: spacing.xl,
         marginBottom: 24
     },
 
     tituloApresentacao: {
-        fontSize: 20,
+        fontSize: typography.heading,
         fontWeight: '700',
         color: colors.white,
         marginTop: 12,
@@ -968,7 +969,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: colors.white,
-        borderRadius: 12,
+        borderRadius: radius.md,
         padding: 14,
         marginTop: 18,
         gap: 8
@@ -980,7 +981,7 @@ const styles = StyleSheet.create({
 
     textoBotaoNovo: {
         color: colors.primary,
-        fontSize: 15,
+        fontSize: typography.body,
         fontWeight: '700'
     },
 
@@ -1005,7 +1006,7 @@ const styles = StyleSheet.create({
 
     listaVazia: {
         backgroundColor: colors.white,
-        borderRadius: 14,
+        borderRadius: radius.lg,
         alignItems: 'center',
         padding: 26,
         gap: 12
@@ -1022,7 +1023,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: colors.primaryLight,
-        borderRadius: 12,
+        borderRadius: radius.md,
         padding: 15,
         marginTop: 14,
         gap: 10
@@ -1030,7 +1031,7 @@ const styles = StyleSheet.create({
 
     textoOrientacao: {
         flex: 1,
-        fontSize: 13,
+        fontSize: typography.caption,
         lineHeight: 20,
         color: colors.primary
     },
@@ -1052,7 +1053,7 @@ const styles = StyleSheet.create({
     },
 
     tituloErro: {
-        fontSize: 20,
+        fontSize: typography.heading,
         fontWeight: '700',
         color: colors.text,
         textAlign: 'center'
@@ -1060,7 +1061,7 @@ const styles = StyleSheet.create({
 
     botao: {
         backgroundColor: colors.primary,
-        borderRadius: 12,
+        borderRadius: radius.md,
         paddingVertical: 14,
         paddingHorizontal: 25
     },

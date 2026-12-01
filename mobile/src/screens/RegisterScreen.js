@@ -1,13 +1,17 @@
+import { colors } from '../theme/colors';
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState } from 'react';
 import { cadastrar } from '../services/authService';
 
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Alert
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView
 } from 'react-native';
 
 export default function RegisterScreen({ navigation }) {
@@ -76,7 +80,16 @@ export default function RegisterScreen({ navigation }) {
 
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
 
       <Text style={styles.titulo}>Criar conta</Text>
 
@@ -84,6 +97,7 @@ export default function RegisterScreen({ navigation }) {
         testID="cadastro-nome"
         accessibilityLabel="Nome"
         style={styles.input}
+          placeholderTextColor={colors.textSecondary}
         placeholder="Nome completo"
         value={nome}
         onChangeText={setNome}
@@ -93,6 +107,7 @@ export default function RegisterScreen({ navigation }) {
         testID="cadastro-email"
         accessibilityLabel="E-mail"
         style={styles.input}
+          placeholderTextColor={colors.textSecondary}
         placeholder="E-mail"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -104,6 +119,7 @@ export default function RegisterScreen({ navigation }) {
         testID="cadastro-senha"
         accessibilityLabel="Senha"
         style={styles.input}
+          placeholderTextColor={colors.textSecondary}
         placeholder="Senha"
         secureTextEntry
         value={senha}
@@ -117,6 +133,7 @@ export default function RegisterScreen({ navigation }) {
         ]}
         onPress={cadastrarUsuario}
         disabled={carregando}
+        accessibilityRole="button"
         testID="cadastro-confirmar"
       >
         <Text style={styles.textoBotao}>
@@ -130,47 +147,56 @@ export default function RegisterScreen({ navigation }) {
         <Text style={styles.link}>Voltar ao login</Text>
       </TouchableOpacity>
 
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F7FB',
+    backgroundColor: colors.background
+  },
+  scroll: {
+    flex: 1
+  },
+  conteudo: {
+    flexGrow: 1,
     justifyContent: 'center',
-    padding: 24
+    padding: spacing.xl,
+    paddingBottom: spacing.xl * 2
   },
   titulo: {
-    fontSize: 28,
+    fontSize: typography.title,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 30,
-    color: '#1E293B'
+    color: colors.text
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    padding: 15,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    color: colors.text,
     marginBottom: 15,
     fontSize: 16
   },
   botao: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 10,
+    backgroundColor: colors.primary,
+    padding: spacing.lg,
+    borderRadius: radius.md,
     alignItems: 'center'
   },
   textoBotao: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: 'bold'
   },
   link: {
     textAlign: 'center',
     marginTop: 20,
-    color: '#2563EB'
+    color: colors.primary
   }
 });

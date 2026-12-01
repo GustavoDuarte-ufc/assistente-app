@@ -1,3 +1,5 @@
+import { colors } from '../theme/colors';
+import { spacing, radius, typography } from '../theme/tokens';
 import React from 'react';
 
 import {
@@ -101,34 +103,36 @@ export default function MedicamentoCard({
 const styles = StyleSheet.create({
 
   card: {
-    backgroundColor: '#FFFFFF',
-    padding: 18,
-    borderRadius: 12,
+    backgroundColor: colors.surface,
+    padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
     marginBottom: 12
   },
 
   nome: {
-    fontSize: 20,
+    fontSize: typography.heading,
     fontWeight: 'bold',
-    color: '#1E293B',
+    color: colors.text,
     marginBottom: 8
   },
 
   dosagem: {
-    fontSize: 15,
-    color: '#64748B'
+    fontSize: typography.body,
+    color: colors.textSecondary
   },
 
   horario: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#2563EB',
+    color: colors.primary,
     marginTop: 10
   },
 
   observacoes: {
     fontSize: 14,
-    color: '#64748B',
+    color: colors.textSecondary,
     marginTop: 10
   },
 
@@ -141,8 +145,8 @@ const styles = StyleSheet.create({
   botaoEditar: {
     flex: 1,
     padding: 12,
-    backgroundColor: '#DBEAFE',
-    borderRadius: 8,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.sm,
     alignItems: 'center'
   },
 
@@ -150,12 +154,12 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
     backgroundColor: '#FEE2E2',
-    borderRadius: 8,
+    borderRadius: radius.sm,
     alignItems: 'center'
   },
 
   textoEditar: {
-    color: '#1D4ED8',
+    color: colors.primary,
     fontWeight: 'bold'
   },
 
