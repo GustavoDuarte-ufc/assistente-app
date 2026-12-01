@@ -8,6 +8,11 @@ O formato é baseado no Keep a Changelog e o projeto adotará o versionamento se
 
 ### Added
 
+- Gerenciamento mobile de convites: criação, cópia, compartilhamento, aceitação e cancelamento.
+- Suíte de integração de convites em banco descartável, aguardando execução.
+- Respostas de convites com Cache-Control: no-store.
+- Inicialização dos índices de usuários e convites antes de aceitar requisições.
+
 - Estrutura inicial do aplicativo mobile com React Native e Expo.
 - API backend utilizando Node.js e Express.
 - Integração com MongoDB Atlas.

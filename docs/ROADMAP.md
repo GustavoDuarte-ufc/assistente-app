@@ -186,25 +186,25 @@ Orientar a evolução do Agenda App por meio de entregas incrementais, priorizan
 
 #### Gerenciamento de convites de cuidadores
 
-**Próxima funcionalidade mobile. Backend validado nos cenários essenciais, com pendências complementares registradas.**
+**Implementação mobile validada: 602 testes automatizados e 15 testes manuais de aceitação/cancelamento reportados. Revisão final de integração pendente.**
 
-- [ ] Ampliação do serviço de convites (aceitação já implementada).
-- [ ] Implementação da tela de gerenciamento de convites.
-- [ ] Apresentação do resumo dos convites.
-- [ ] Consulta dos convites existentes.
-- [ ] Identificação dos estados dos convites.
-- [ ] Interface de criação de convites.
-- [ ] Apresentação do código gerado pelo backend.
-- [ ] Compartilhamento do código de convite.
-- [ ] Cancelamento de convites pendentes.
-- [ ] Controle de permissões administrativas.
-- [ ] Tratamento de expiração.
-- [ ] Tratamento de erros e ausência de conexão.
-- [ ] Validação das respostas da API.
-- [ ] Controle de concorrência.
-- [ ] Testes automatizados.
-- [ ] Testes manuais.
-- [ ] Documentação e versionamento.
+- [x] Ampliação do serviço de convites (aceitação já implementada).
+- [x] Implementação da tela de gerenciamento de convites.
+- [x] Apresentação do resumo dos convites.
+- [x] Consulta dos convites existentes.
+- [x] Identificação dos estados dos convites.
+- [x] Interface de criação de convites.
+- [x] Apresentação do código gerado pelo backend.
+- [x] Compartilhamento do código de convite.
+- [x] Cancelamento de convites pendentes.
+- [x] Controle de permissões administrativas.
+- [x] Tratamento de expiração.
+- [x] Tratamento de erros e ausência de conexão.
+- [ ] Validação integral das respostas da API (criação e cancelamento validados estruturalmente).
+- [x] Controle de concorrência.
+- [x] Testes automatizados.
+- [x] Testes manuais.
+- [ ] Documentação e versionamento final (merge pendente).
 
 ### 3.4 — Persistência e funcionamento offline
 
@@ -291,7 +291,7 @@ Os percentuais correspondem aos arquivos selecionados do gerenciamento da equipe
 | Contexto de cuidado | Concluída |
 | Navegação definitiva | Concluída |
 | Gerenciamento da equipe | Concluído e integrado à develop |
-| Gerenciamento de convites | Próxima implementação mobile |
+| Gerenciamento de convites | Implementado; integração final pendente |
 | Revisão da persistência e funcionamento offline | Planejada |
 | Testes finais de integração | Planejada |
 
