@@ -636,3 +636,15 @@ describe('HomeScreen', () => {
   });
 
 });
+
+
+describe('Dashboard principal', () => {
+  it('apresenta os cinco módulos e mantém os futuros indisponíveis', async () => {
+    await renderizarHome();
+    expect(screen.getByTestId('home-modulo-medicamentos')).toBeEnabled();
+    for (const id of ['relatorios', 'contatos', 'historico', 'orientacoes']) {
+      expect(screen.getByTestId(`home-modulo-${id}`)).toBeDisabled();
+    }
+    expect(screen.getAllByText('Em breve')).toHaveLength(4);
+  });
+});

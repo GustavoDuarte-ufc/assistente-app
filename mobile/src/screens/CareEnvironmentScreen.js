@@ -1,3 +1,4 @@
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState } from 'react';
 
 import {
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
 
     header: {
         backgroundColor: colors.primary,
-        paddingHorizontal: 24,
+        paddingHorizontal: spacing.xl,
         paddingTop: 20,
         paddingBottom: 32,
         borderBottomLeftRadius: 28,
@@ -200,37 +201,37 @@ const styles = StyleSheet.create({
 
     brandText: {
         color: colors.white,
-        fontSize: 20,
+        fontSize: typography.heading,
         fontWeight: '700'
     },
 
     headerTitle: {
         color: colors.white,
-        fontSize: 30,
+        fontSize: typography.title,
         fontWeight: '700',
         marginBottom: 12
     },
 
     headerDescription: {
         color: colors.primaryLight,
-        fontSize: 15,
+        fontSize: typography.body,
         lineHeight: 23
     },
 
     content: {
         flex: 1,
-        padding: 20
+        padding: spacing.xl
     },
 
     welcome: {
-        fontSize: 25,
+        fontSize: typography.title,
         fontWeight: '700',
         color: colors.text,
         marginBottom: 6
     },
 
     subtitle: {
-        fontSize: 15,
+        fontSize: typography.body,
         color: colors.textSecondary,
         marginBottom: 24
     },
@@ -240,7 +241,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 8,
-        padding: 16
+        padding: spacing.lg
     },
 
     logoutText: {

@@ -1,3 +1,4 @@
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState } from 'react';
 
 import {
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 25,
+        fontSize: typography.title,
         fontWeight: '700',
         color: colors.text,
         textAlign: 'center',
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     },
 
     description: {
-        fontSize: 15,
+        fontSize: typography.body,
         color: colors.textSecondary,
         lineHeight: 23,
         textAlign: 'center',
@@ -238,14 +239,14 @@ const styles = StyleSheet.create({
     button: {
         width: '100%',
         backgroundColor: colors.primary,
-        borderRadius: 12,
-        padding: 16,
+        borderRadius: radius.md,
+        padding: spacing.lg,
         alignItems: 'center'
     },
 
     buttonText: {
         color: colors.white,
-        fontSize: 15,
+        fontSize: typography.body,
         fontWeight: '700'
     },
 
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        padding: 20
+        padding: spacing.xl
     },
 
     logoutText: {

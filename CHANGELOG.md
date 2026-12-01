@@ -42,6 +42,10 @@ O formato é baseado no Keep a Changelog e o projeto adotará o versionamento se
 - Estado persistente expirado no model de convites.
 - Identificação do ambiente de cuidado na resposta da listagem de convites.
 - Scripts de validação de concorrência, duplicidade e isolamento entre ambientes.
+- Design System com tokens de tipografia, espaçamento e arredondamento.
+- Dashboard com os cinco módulos do aplicativo.
+- Componentes visuais reutilizáveis.
+- Identificação dos módulos ainda indisponíveis.
 
 ### Changed
 
@@ -52,6 +56,10 @@ O formato é baseado no Keep a Changelog e o projeto adotará o versionamento se
 - Atualização automática de convites vencidos durante a criação de novos convites.
 - Diferenciação entre convites expirados e cancelados durante a remoção de cuidadores.
 - Validação da existência de convites pendentes - válidos antes de novas criações.
+- Padronização visual das telas existentes.
+- Consistência da navegação.
+- Responsividade dos formulários.
+- Adaptação das telas de login e cadastro ao teclado virtual.
 
 ### Fixed
 
@@ -81,15 +89,13 @@ O formato é baseado no Keep a Changelog e o projeto adotará o versionamento se
 
 ### Tests
 
-- 470 testes automatizados aprovados em 23 suítes.
-- 84 testes específicos da tela de gerenciamento da equipe.
-- 134 testes unitários do validador de equipe.
-- 25 testes manuais aprovados no Android.
-- Cobertura dos arquivos selecionados:
-    - Statements: 93,30%.
-    - Branches: 93,53%.
-    - Functions: 97,22%.
-    - Lines: 93,69%.
+- 32 suítes de testes automatizados aprovadas.
+- 603 testes automatizados aprovados.
+- 31 verificações manuais aprovadas na rodada final de cada entrega.
+- Validação manual com TalkBack no Android.
+- Validação da ampliação de fontes.
+- Funcionamento offline preservado.
+- Regras de negócio e backend preservados.
 
 ### Tested
 

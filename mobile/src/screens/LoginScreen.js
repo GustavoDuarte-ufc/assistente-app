@@ -1,3 +1,5 @@
+import { colors } from '../theme/colors';
+import { spacing, radius, typography } from '../theme/tokens';
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -9,7 +11,8 @@ import {
   StyleSheet,
   Alert,
   KeyboardAvoidingView,
-  Platform
+  Platform,
+  ScrollView
 } from 'react-native';
 
 export default function LoginScreen({ navigation }) {
@@ -62,8 +65,14 @@ export default function LoginScreen({ navigation }) {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.conteudo}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
       <View style={styles.formulario}>
 
         <Text style={styles.titulo}>Minha Agenda</Text>
@@ -76,6 +85,7 @@ export default function LoginScreen({ navigation }) {
           testID="login-email"
           accessibilityLabel="E-mail"
           style={styles.input}
+          placeholderTextColor={colors.textSecondary}
           placeholder="E-mail"
           keyboardType="email-address"
           autoCapitalize="none"
@@ -88,6 +98,7 @@ export default function LoginScreen({ navigation }) {
           testID="login-senha"
           accessibilityLabel="Senha"
           style={styles.input}
+          placeholderTextColor={colors.textSecondary}
           placeholder="Senha"
           secureTextEntry
           value={senha}
@@ -101,6 +112,7 @@ export default function LoginScreen({ navigation }) {
           ]}
           onPress={entrar}
           disabled={carregando}
+          accessibilityRole="button"
           testID="login-entrar"
         >
           <Text style={styles.textoBotao}>
@@ -117,6 +129,7 @@ export default function LoginScreen({ navigation }) {
         </TouchableOpacity>
 
       </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -124,55 +137,68 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F7FB',
+    backgroundColor: colors.background
+  },
+  scroll: {
+    flex: 1
+  },
+  conteudo: {
+    flexGrow: 1,
     justifyContent: 'center',
-    padding: 24
+    padding: spacing.xl,
+    paddingBottom: spacing.xl * 2
   },
 
   formulario: {
-    width: '100%'
+    width: '100%',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
+    borderWidth: 1,
+    borderColor: colors.border
   },
 
   titulo: {
-    fontSize: 30,
+    fontSize: typography.title,
     fontWeight: 'bold',
-    color: '#1E293B',
+    color: colors.text,
     textAlign: 'center'
   },
 
   subtitulo: {
-    fontSize: 15,
-    color: '#64748B',
+    fontSize: typography.body,
+    color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: 30,
     marginTop: 8
   },
 
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    padding: 15,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    color: colors.text,
     marginBottom: 15,
     fontSize: 16
   },
 
   botao: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 10,
+    backgroundColor: colors.primary,
+    padding: spacing.lg,
+    borderRadius: radius.md,
     alignItems: 'center'
   },
 
   textoBotao: {
-    color: '#FFFFFF',
+    color: colors.surface,
     fontSize: 16,
     fontWeight: 'bold'
   },
 
   link: {
-    color: '#2563EB',
+    color: colors.primary,
     textAlign: 'center',
     marginTop: 22
   }

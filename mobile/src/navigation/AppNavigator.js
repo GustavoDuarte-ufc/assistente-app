@@ -77,7 +77,13 @@ export default function AppNavigator() {
     return (
         <NavigationContainer>
 
-            <Stack.Navigator>
+            <Stack.Navigator screenOptions={{
+                headerStyle: { backgroundColor: colors.primary },
+                headerTintColor: colors.white,
+                headerTitleStyle: { fontWeight: '600' },
+                headerShadowVisible: false,
+                contentStyle: { backgroundColor: colors.background }
+            }}>
 
                 {inicializando || verificandoAmbiente ? (
 
