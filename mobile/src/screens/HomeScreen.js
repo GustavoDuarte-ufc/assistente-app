@@ -19,6 +19,10 @@ import {
 
 import { useFocusEffect } from '@react-navigation/native';
 
+import DashboardModules from '../components/DashboardModules';
+import { colors } from '../theme/colors';
+import { spacing, radius, typography } from '../theme/tokens';
+
 import CareProfileCard from '../components/CareProfileCard';
 
 import * as Network from 'expo-network';
@@ -83,6 +87,8 @@ export default function HomeScreen({ navigation }) {
   const sincronizacaoRef = useRef(null);
 
   const operacaoRef = useRef(false);
+  const listaRef = useRef(null);
+  const agendaOffset = useRef(0);
 
   const ocupado = sincronizando || saindo || excluindo;
 
@@ -543,16 +549,25 @@ export default function HomeScreen({ navigation }) {
   }
 
   return (
-
-    <View style={styles.container}>
-
+    <FlatList
+      ref={listaRef}
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      data={carregando || erroLista ? [] : medicamentos}
+      keyExtractor={item => String(item.id)}
+      showsVerticalScrollIndicator={false}
+      ListHeaderComponent={<View>
       <View style={styles.header}>
 
+        <View style={{ flex: 1 }}>
+        <Text style={styles.brand}>Agenda App</Text>
         <Text style={styles.titulo}>
 
           Olá, {usuario.nome}!
 
         </Text>
+        <Text style={styles.tagline}>Cuidar é estar presente.</Text>
+        </View>
 
         <TouchableOpacity
           testID="home-sair"
@@ -622,6 +637,9 @@ export default function HomeScreen({ navigation }) {
 
       </TouchableOpacity>
 
+      <DashboardModules ocupado={ocupado} onMedicamentos={() => listaRef.current?.scrollToOffset({ offset: agendaOffset.current, animated: true })} />
+
+      <View onLayout={event => { agendaOffset.current = event.nativeEvent.layout.y; }}>
       {/* AVISO DE NOTIFICAÇÕES */}
 
       {(permissaoNotificacoes === false ||
@@ -666,7 +684,7 @@ export default function HomeScreen({ navigation }) {
 
           <ActivityIndicator
             size="small"
-            color="#2563EB"
+            color={colors.primary}
           />
 
           <Text style={styles.textoSincronizacao}>
@@ -714,7 +732,7 @@ export default function HomeScreen({ navigation }) {
       <TouchableOpacity
 
         style={[
-          styles.botao,
+          styles.botaoEquipe,
           ocupado && styles.botaoDesabilitado
         ]}
 
@@ -724,7 +742,7 @@ export default function HomeScreen({ navigation }) {
 
       >
 
-        <Text style={styles.textoBotao}>
+        <Text style={styles.textoBotaoEquipe}>
 
           Verificar agendamentos
 
@@ -743,100 +761,27 @@ export default function HomeScreen({ navigation }) {
       </Text>
 
 
-      {carregando ? (
-
-        <ActivityIndicator
-
-          size="large"
-
-          color="#2563EB"
-
-        />
-
-      ) : erroLista ? (
-
-        <TouchableOpacity
-
-          style={styles.vazio}
-
-          onPress={sincronizar}
-
-          disabled={ocupado}
-
-        >
-
-          <Text style={styles.textoVazio}>
-
-            Falha ao consultar. Toque para tentar novamente.
-
-          </Text>
-
-        </TouchableOpacity>
-
-      ) : (
-
-        <FlatList
-
-          data={medicamentos}
-
-          keyExtractor={item => String(item.id)}
-
-          renderItem={({ item }) => (
-
-            <View
-
-              pointerEvents={ocupado ? 'none' : 'auto'}
-
-              style={{
-                opacity: ocupado ? 0.6 : 1
-              }}
-
-            >
-
-              <MedicamentoCard
-
-                medicamento={item}
-
-                onEditar={editarMedicamento}
-
-                onExcluir={excluirMedicamento}
-
-              />
-
-            </View>
-
-          )}
-
-          ListEmptyComponent={
-
-            <View style={styles.vazio}>
-
-              <Text style={styles.textoVazio}>
-
-                Você ainda não possui medicamentos cadastrados.
-
-              </Text>
-
-            </View>
-
-          }
-
-          showsVerticalScrollIndicator={false}
-
-          contentContainerStyle={{
-            paddingBottom: 20
-          }}
-
-        />
-
+      </View>
+      </View>}
+      renderItem={({ item }) => (
+        <View pointerEvents={ocupado ? 'none' : 'auto'} style={{ opacity: ocupado ? 0.6 : 1 }}>
+          <MedicamentoCard medicamento={item} onEditar={editarMedicamento} onExcluir={excluirMedicamento} />
+        </View>
       )}
-
-    </View>
-
+      ListEmptyComponent={carregando ? (
+        <ActivityIndicator size="large" color={colors.primary} />
+      ) : erroLista ? (
+        <TouchableOpacity style={styles.vazio} onPress={sincronizar} disabled={ocupado}>
+          <Text style={styles.textoVazio}>Falha ao consultar. Toque para tentar novamente.</Text>
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.vazio}>
+          <Text style={styles.textoVazio}>Você ainda não possui medicamentos cadastrados.</Text>
+        </View>
+      )}
+    />
   );
-
 }
-
 
 // ESTILIZAÇÃO
 
@@ -844,11 +789,16 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#F5F7FB',
-    padding: 20
+    backgroundColor: colors.background
   },
 
+  content: { padding: spacing.lg, paddingBottom: spacing.xl },
+  brand: { color: colors.white, fontSize: typography.body, fontWeight: '700', marginBottom: spacing.sm },
+  tagline: { color: colors.primaryLight, fontSize: typography.caption, marginTop: spacing.xs },
   header: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.xl,
+    padding: spacing.xl,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -858,12 +808,12 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1E293B',
+    color: colors.white,
     flexShrink: 1
   },
 
   sair: {
-    color: '#DC2626',
+    color: colors.white,
     fontSize: 16,
     marginLeft: 15
   },
@@ -887,7 +837,7 @@ const styles = StyleSheet.create({
   },
 
   linkAviso: {
-    color: '#1D4ED8',
+    color: colors.primary,
     fontWeight: 'bold'
   },
 
@@ -898,12 +848,12 @@ const styles = StyleSheet.create({
   },
 
   textoSincronizacao: {
-    color: '#64748B',
+    color: colors.textSecondary,
     marginLeft: 10
   },
 
   botao: {
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.primary,
     padding: 16,
     borderRadius: 10,
     alignItems: 'center',
@@ -923,7 +873,7 @@ const styles = StyleSheet.create({
   subtitulo: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#64748B',
+    color: colors.textSecondary,
     marginBottom: 15
   },
 
@@ -935,7 +885,7 @@ const styles = StyleSheet.create({
 
   textoVazio: {
     textAlign: 'center',
-    color: '#64748B'
+    color: colors.textSecondary
   },
 
   botaoEquipe: {
