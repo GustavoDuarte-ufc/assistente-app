@@ -99,6 +99,32 @@ A agenda de medicamentos atualmente implementada possui caráter individual. O c
 
 A interface mobile de aceitação de convites está implementada. A interface administrativa de criação, consulta e cancelamento de convites será desenvolvida na próxima etapa.
 
+### Gerenciamento de convites — Backend
+
+- Criação de convites por administradores.
+- Listagem de convites por ambiente de cuidado.
+- Resumo quantitativo dos convites por status.
+- Cancelamento de convites pendentes válidos.
+- Expiração de convites após 24 horas.
+- Armazenamento seguro dos códigos utilizando SHA-256.
+- Prevenção de convites pendentes duplicados por índice único parcial no MongoDB.
+- Isolamento de convites entre ambientes de cuidado.
+- Tratamento de requisições concorrentes.
+- Atualização transacional dos convites durante a remoção de cuidadores.
+
+Endpoints
+
+| Método | Endpoint | Funcionalidade
+|---|---|---|
+| POST | /api/convites | Criar convite
+GET | /api/convites | Listar convites
+POST | /api/convites/aceitar | Aceitar convite
+PATCH | /api/convites/:id/cancelar | Cancelar convite
+
+A criação, a listagem e o cancelamento são restritos aos administradores do respectivo ambiente de cuidado.
+
+A implementação da interface mobile de gerenciamento de convites está em desenvolvimento.
+
 ## Modelo colaborativo
 
 Cada ambiente de cuidado está associado a uma pessoa idosa e pode possuir múltiplos cuidadores.

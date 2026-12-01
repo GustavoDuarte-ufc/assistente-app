@@ -1,3 +1,4 @@
+
 const User = require('../models/User');
 const mongoose = require('mongoose');
 const Convite = require('../models/Convite');
@@ -125,18 +126,50 @@ async function removerCuidador(req, res) {
                 throw erro;
             }
 
+            const agora = new Date();
+
+            const filtroConvites = {
+                idosoId: usuario.idosoId,
+                email: cuidador.email.trim().toLowerCase(),
+                status: 'pendente'
+            };
+
+            // Atualizar convites vencidos para expirado
             await Convite.updateMany(
                 {
-                    idosoId: usuario.idosoId,
-                    email: cuidador.email.toLowerCase(),
-                    status: 'pendente'
+                    ...filtroConvites,
+                    expiraEm: {
+                        $lte: agora
+                    }
+                },
+                {
+                    $set: {
+                        status: 'expirado'
+                    }
+                },
+                {
+                    session,
+                    runValidators: true
+                }
+            );
+
+            // Cancelar somente convites ainda válidos
+            await Convite.updateMany(
+                {
+                    ...filtroConvites,
+                    expiraEm: {
+                        $gt: agora
+                    }
                 },
                 {
                     $set: {
                         status: 'cancelado'
                     }
                 },
-                { session }
+                {
+                    session,
+                    runValidators: true
+                }
             );
 
             cuidadorRemovido = {

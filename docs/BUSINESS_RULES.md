@@ -161,3 +161,32 @@ As regras de negócio deverão servir como referência para implementação de f
 | RN-EQ-13 | O sucesso completo da remoção exige confirmação da resposta do servidor e da ausência do cuidador na equipe atualizada. |
 | RN-EQ-14 | Resultados não confirmados não devem provocar repetição automática da solicitação DELETE. |
 | RN-EQ-15 | O backend é a autoridade definitiva para validar permissões e vínculos. |
+
+## Regras de gerenciamento de convites
+
+| ID | Regra |
+|---|---|
+| CONV-01 | Apenas administradores vinculados podem criar, listar e cancelar convites do próprio ambiente. |
+| CONV-02 | O destinatário deve possuir uma conta cadastrada. |
+| CONV-03 | O destinatário não pode possuir um vínculo ativo durante a criação do convite. |
+| CONV-04 | O administrador não pode convidar a si mesmo. |
+| CONV-05 | Os convites possuem validade de 24 horas. |
+| CONV-06 | O código original é disponibilizado somente na resposta de criação. |
+| CONV-07 | O banco armazena o hash SHA-256 do código. |
+| CONV-08 | Existe no máximo um convite com status pendente por ambiente e destinatário. |
+| CONV-09 | Um destinatário sem vínculo pode receber convites de ambientes diferentes. |
+| CONV-10 | Um cuidador pode possuir apenas um vínculo ativo. |
+| CONV-11 | Convites vencidos não podem ser aceitos ou cancelados. |
+| CONV-12 | Registros aceitos, cancelados e expirados devem ser preservados. |
+| CONV-13 | A remoção de um cuidador cancela seus convites pendentes válidos no ambiente. |
+| CONV-14 | A remoção de um cuidador atualiza seus convites pendentes vencidos para expirado. |
+| CONV-15 | A remoção do cuidador e a atualização dos convites ocorrem na mesma transação. |
+
+### Estados dos convites
+
+- `pendente`: convite aguardando aceitação.
+- `aceito`: convite utilizado pelo destinatário.
+- `cancelado`: convite invalidado antes do vencimento.
+- `expirado`: convite cujo prazo de validade terminou.
+
+A expiração é tratada sob demanda. Um convite vencido pode permanecer temporariamente com status pendente no banco, mas deve ser apresentado como expirado pela API e não pode ser utilizado.

@@ -637,16 +637,70 @@ export default function CareTeamScreen({ navigation }) {
     }
 
 
+    
     function renderizarCabecalho() {
 
         return (
-
             <View>
 
                 <CareTeamSummary
                     total={equipe.total}
                     resumo={equipe.resumo}
                 />
+
+                {administrador && (
+                    <TouchableOpacity
+                        style={[
+                            styles.botaoConvites,
+                            ocupado && { opacity: 0.5 }
+                        ]}
+                        disabled={ocupado}
+                        accessibilityRole="button"
+                        accessibilityLabel="Gerenciar convites"
+                        accessibilityState={{ disabled: ocupado }}
+                        testID="gerenciar-convites"
+                        onPress={() => {
+                            if (
+                                !telaAtivaRef.current ||
+                                ocupado ||
+                                remocaoRef.current ||
+                                consultaEmAndamentoRef.current
+                            ) {
+                                return;
+                            }
+
+                            navigation.navigate('CareInvitations');
+                        }}
+                    >
+
+                        <View style={styles.iconeConvites}>
+                            <MaterialCommunityIcons
+                                name="account-plus-outline"
+                                size={26}
+                                color={colors.primary}
+                            />
+                        </View>
+
+                        <View style={styles.informacoesConvites}>
+
+                            <Text style={styles.tituloConvites}>
+                                Gerenciar convites
+                            </Text>
+
+                            <Text style={styles.descricaoConvites}>
+                                Convide novos cuidadores para sua equipe.
+                            </Text>
+
+                        </View>
+
+                        <MaterialCommunityIcons
+                            name="chevron-right"
+                            size={24}
+                            color={colors.primary}
+                        />
+
+                    </TouchableOpacity>
+                )}
 
                 <View style={styles.cabecalhoLista}>
 
@@ -655,21 +709,18 @@ export default function CareTeamScreen({ navigation }) {
                     </Text>
 
                     <Text style={styles.quantidade}>
-
                         {equipe.total}
-
                         {equipe.total === 1
                             ? ' pessoa'
                             : ' pessoas'}
-
                     </Text>
 
                 </View>
 
             </View>
-
         );
     }
+
 
 
     function renderizarRodape() {
@@ -1015,5 +1066,44 @@ const styles = StyleSheet.create({
         color: colors.white,
         fontSize: 14,
         fontWeight: '600'
+    },
+
+
+    botaoConvites: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: colors.white,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: '#DCE8E2',
+        padding: 15,
+        marginBottom: 22,
+        gap: 12
+    },
+
+    iconeConvites: {
+        width: 46,
+        height: 46,
+        borderRadius: 12,
+        backgroundColor: colors.primaryLight,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+
+    informacoesConvites: {
+        flex: 1
+    },
+
+    tituloConvites: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: colors.primary,
+        marginBottom: 4
+    },
+
+    descricaoConvites: {
+        fontSize: 12,
+        color: colors.textSecondary,
+        lineHeight: 18
     }
 });

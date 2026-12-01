@@ -11,6 +11,7 @@ const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
+app.disable('x-powered-by');
 app.use(cors());
 app.use(express.json());
 app.use('/api/auth', authRoutes);
@@ -21,11 +22,12 @@ app.use('/api/cuidadores', cuidadorRoutes);
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
-    mensagem: 'API funcionando!'
+    mensagem: 'API funcionando!',
+    ...(process.env.NODE_ENV === 'test' ? { ambiente: 'agenda_app_test' } : {})
   });
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.NODE_ENV === 'test' ? 3001 : (process.env.PORT || 3000);
 
 async function iniciarServidor() {
 
@@ -36,8 +38,11 @@ async function iniciarServidor() {
     }
 
     await conectarBanco();
+    // Garantir índices antes de aceitar requisições.
+    await require('./models/Convite').init();
+    await require('./models/User').init();
 
-    app.listen(PORT, '0.0.0.0', () => {
+    app.listen(PORT, process.env.NODE_ENV === 'test' ? '127.0.0.1' : '0.0.0.0', () => {
       console.log(`Servidor rodando na porta ${PORT}`);
     });
 

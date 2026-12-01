@@ -11,6 +11,10 @@ const {
 
 const router = express.Router();
 
+router.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+});
 router.use(autenticar);
 
 router.post('/', criarConvite);
