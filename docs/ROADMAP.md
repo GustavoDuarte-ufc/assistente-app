@@ -299,14 +299,14 @@ Os percentuais correspondem aos arquivos selecionados do gerenciamento da equipe
 
 - [x] Definição conceitual da identidade visual.
 - [x] Definição conceitual do dashboard principal.
-- [ ] Implementar a identidade visual definitiva.
-- [ ] Implementar o dashboard principal.
-- [ ] Exibir informações da pessoa idosa no dashboard.
-- [ ] Exibir informações da equipe no dashboard.
-- [ ] Exibir os próximos lembretes.
-- [ ] Implementar a navegação entre os cinco módulos.
-- [ ] Padronizar componentes visuais.
-- [ ] Validar usabilidade e acessibilidade.
+- [x] Implementar a identidade visual definitiva.
+- [x] Implementar o dashboard principal.
+- [x] Exibir informações da pessoa idosa no dashboard.
+- [x] Exibir informações da equipe no dashboard.
+- [x] Exibir os próximos lembretes.
+- [x] Implementar a navegação entre os cinco módulos.
+- [x] Padronizar componentes visuais.
+- [x] Validar usabilidade e acessibilidade.
 
 ## Etapa 05 — Agenda compartilhada de medicamentos
 
