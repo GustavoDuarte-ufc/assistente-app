@@ -39,10 +39,12 @@ export default function AcceptInvitationScreen({ navigation }) {
     const [salvando, setSalvando] = useState(false);
 
     const operacaoRef = useRef(false);
+    const colagemRef = useRef(false);
 
     async function colarCodigo() {
 
-        if (operacaoRef.current) return;
+        if (operacaoRef.current || colagemRef.current) return;
+        colagemRef.current = true;
 
         try {
             const texto = await Clipboard.getStringAsync();
@@ -62,6 +64,8 @@ export default function AcceptInvitationScreen({ navigation }) {
 
         } catch (erro) {
             Alert.alert('Atenção', erro.message);
+        } finally {
+            colagemRef.current = false;
         }
     }
 
@@ -95,24 +99,13 @@ export default function AcceptInvitationScreen({ navigation }) {
 
             setCodigo('');
 
-            await atualizarAmbiente();
-
-            Alert.alert(
-                'Convite aceito!',
-                'Você agora faz parte do ambiente de cuidado.',
-                [
-                    {
-                        text: 'Continuar',
-                        onPress: () => navigation.reset({
-                            index: 0,
-                            routes: [{ name: 'Home' }]
-                        })
-                    }
-                ],
-                {
-                    cancelable: false
-                }
-            );
+            // O AppNavigator troca o grupo de telas quando o vínculo é atualizado.
+            // Não faça reset para Home a partir de uma tela que pode ser desmontada.
+            try {
+                await atualizarAmbiente();
+            } catch {
+                Alert.alert('Convite aceito', 'O vínculo foi criado. Entre novamente na conta para atualizar o ambiente.');
+            }
 
         } catch (erro) {
 

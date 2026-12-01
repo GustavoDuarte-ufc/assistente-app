@@ -29,17 +29,20 @@ import CreateInvitationModal from '../components/CreateInvitationModal';
 
 import {
     validarEmailConvite,
-    validarRespostaCriacao
+    validarRespostaCriacao,
+    validarRespostaCancelamento
 } from '../utils/conviteValidator';
 
 import { verificarConexao } from '../services/networkService';
 
 import InvitationSummary from '../components/InvitationSummary';
 import InvitationCard from '../components/InvitationCard';
+import InvitationSuccessModal from '../components/InvitationSuccessModal';
 
 import {
     listarConvites,
-    criarConvite
+    criarConvite,
+    cancelarConvite
 } from '../services/conviteService';
 
 import { colors } from '../theme/colors';
@@ -66,23 +69,42 @@ export default function CareInvitationsScreen({ navigation }) {
     const [criando, setCriando] = useState(false);
     const [erroCriacao, setErroCriacao] = useState(null);
 
+    const [cancelandoId, setCancelandoId] = useState(null);
+    const cancelamentoRef = useRef(false);
     const criacaoRef = useRef(false);
     const cicloCriacaoRef = useRef(0);
+    const [conviteGerado, setConviteGerado] = useState(null);
 
     const telaAtivaRef = useRef(false);
     const consultaRef = useRef(0);
     const consultaEmAndamentoRef = useRef(false);
 
-    const ocupado = carregando || atualizando || criando;
+    const ocupado =
+        carregando ||
+        atualizando ||
+        criando ||
+        Boolean(conviteGerado) || Boolean(cancelandoId);
 
-    usePreventRemove(criando, () => {
+    usePreventRemove(
+        criando || Boolean(conviteGerado) || Boolean(cancelandoId),
+        () => {
 
-        Alert.alert(
-            'Operação em andamento',
-            'Aguarde a conclusão da criação do convite.'
-        );
+            if (criando || cancelandoId) {
 
-    });
+                Alert.alert(
+                    'Operação em andamento',
+                    'Aguarde a conclusão da operação.'
+                );
+
+                return;
+            }
+
+            Alert.alert(
+                'Convite gerado',
+                'Conclua o compartilhamento antes de sair desta tela.'
+            );
+        }
+    );
     
     const carregarConvites = useCallback(async (manual = false) => {
 
@@ -233,6 +255,9 @@ export default function CareInvitationsScreen({ navigation }) {
 
             setModalVisivel(false);
             setErroCriacao(null);
+            setConviteGerado(null);
+
+            if (!cancelamentoRef.current) setCancelandoId(null);
 
             if (!criacaoRef.current) {
                 setCriando(false);
@@ -261,6 +286,7 @@ export default function CareInvitationsScreen({ navigation }) {
         if (
             !telaAtivaRef.current ||
             ocupado ||
+            cancelamentoRef.current ||
             consultaEmAndamentoRef.current
         ) {
             return;
@@ -276,6 +302,7 @@ export default function CareInvitationsScreen({ navigation }) {
             !administrador ||
             !telaAtivaRef.current ||
             ocupado ||
+            cancelamentoRef.current ||
             criacaoRef.current ||
             consultaEmAndamentoRef.current
         ) {
@@ -304,6 +331,7 @@ export default function CareInvitationsScreen({ navigation }) {
             !modalVisivel ||
             !telaAtivaRef.current ||
             ocupado ||
+            cancelamentoRef.current ||
             criacaoRef.current ||
             consultaEmAndamentoRef.current
         ) {
@@ -376,16 +404,13 @@ export default function CareInvitationsScreen({ navigation }) {
             setModalVisivel(false);
             setErroCriacao(null);
 
-            // Exibição provisória.
-            // Será substituída pela interface da Fase 2.6.
+            // Mantém o código temporariamente para cópia e compartilhamento.
 
-            Alert.alert(
-                'Convite criado com sucesso',
-                `Código do convite:\n\n${convite.codigo}\n\n` +
-                'Este código não poderá ser consultado novamente.',
-                [{ text: 'Entendi' }],
-                { cancelable: false }
-            );
+            setConviteGerado({
+                ...convite,
+                usuarioId,
+                idosoId
+            });
 
             await carregarConvites(true);
 
@@ -482,6 +507,62 @@ export default function CareInvitationsScreen({ navigation }) {
         }
     }
 
+
+    function solicitarCancelamento(convite) {
+        if (!administrador || !token || !usuarioId || !idosoId ||
+            !telaAtivaRef.current || ocupado || modalVisivel ||
+            cancelamentoRef.current || criacaoRef.current ||
+            consultaEmAndamentoRef.current || convite.status !== 'pendente' ||
+            !/^[a-f0-9]{24}$/i.test(convite.id)) return;
+
+        const ciclo = cicloCriacaoRef.current;
+        cancelamentoRef.current = true;
+        setCancelandoId(convite.id);
+        const atual = () => telaAtivaRef.current && ciclo === cicloCriacaoRef.current;
+        function liberar() {
+            cancelamentoRef.current = false;
+            if (telaAtivaRef.current) setCancelandoId(null);
+        }
+        async function confirmar() {
+            if (!atual()) { liberar(); return; }
+            try {
+                const conectado = await verificarConexao();
+                if (!atual()) return;
+                if (!conectado) {
+                    Alert.alert('Atenção', 'Você precisa de internet para cancelar um convite.');
+                    return;
+                }
+                const resposta = await cancelarConvite(token, convite.id);
+                if (!atual()) return;
+                validarRespostaCancelamento(resposta, convite);
+                await carregarConvites(true);
+            } catch (erro) {
+                if (!atual()) return;
+                if (erro.status === 401 || erro.status === 403) {
+                    setDados(null);
+                    setErro('Não foi possível confirmar sua autorização.');
+                    try { await atualizarAmbiente(); } catch {
+                        if (atual()) setErro('Não foi possível revalidar o ambiente de cuidado.');
+                    }
+                    return;
+                }
+                Alert.alert('Cancelamento não confirmado',
+                    erro.status === 410 ? 'Este convite já expirou.' :
+                    'Consulte a lista atualizada antes de tentar novamente.');
+                await carregarConvites(true);
+            } finally { liberar(); }
+        }
+        let decidido = false;
+        function decidir(acao) {
+            if (decidido) return;
+            decidido = true;
+            return acao();
+        }
+        Alert.alert('Cancelar convite?', `O convite de ${convite.email} será invalidado.`, [
+            { text: 'Voltar', style: 'cancel', onPress: () => decidir(liberar) },
+            { text: 'Cancelar convite', style: 'destructive', onPress: () => decidir(confirmar) }
+        ], { cancelable: false });
+    }
 
     function renderizarCabecalho() {
 
@@ -690,7 +771,7 @@ export default function CareInvitationsScreen({ navigation }) {
 
                 </View>
 
-            ) : ocupado ? (
+            ) : (carregando || atualizando || criando) ? (
 
                 <View style={styles.centralizado}>
 
@@ -751,6 +832,8 @@ export default function CareInvitationsScreen({ navigation }) {
                             convite={item}
                             administrador={administrador}
                             desabilitado={ocupado}
+                            cancelando={cancelandoId === item.id}
+                            onCancelar={solicitarCancelamento}
                         />
 
                     )}
@@ -777,7 +860,6 @@ export default function CareInvitationsScreen({ navigation }) {
             ) : null}
 
             {modalVisivel && administrador && (
-
                 <CreateInvitationModal
                     visivel={modalVisivel}
                     criando={criando}
@@ -785,8 +867,21 @@ export default function CareInvitationsScreen({ navigation }) {
                     onFechar={fecharFormularioConvite}
                     onCriar={executarCriacaoConvite}
                 />
-
             )}
+
+            {conviteGerado &&
+                administrador &&
+                conviteGerado.usuarioId === usuarioId &&
+                conviteGerado.idosoId === idosoId && (
+
+                    <InvitationSuccessModal
+                        visivel={true}
+                        convite={conviteGerado}
+                        onFechar={() => setConviteGerado(null)}
+                    />
+
+                )
+            }
 
         </SafeAreaView>
     );

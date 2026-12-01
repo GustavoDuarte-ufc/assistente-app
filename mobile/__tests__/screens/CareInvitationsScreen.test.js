@@ -18,7 +18,8 @@ import { useCare } from '../../src/contexts/CareContext';
 
 import {
     listarConvites,
-    criarConvite
+    criarConvite,
+    cancelarConvite
 } from '../../src/services/conviteService';
 
 import { verificarConexao } from
@@ -34,7 +35,8 @@ jest.mock('../../src/contexts/CareContext', () => ({
 
 jest.mock('../../src/services/conviteService', () => ({
     listarConvites: jest.fn(),
-    criarConvite: jest.fn()
+    criarConvite: jest.fn(),
+    cancelarConvite: jest.fn()
 }));
 
 jest.mock('../../src/services/networkService', () => ({
@@ -554,17 +556,31 @@ describe('CareInvitationsScreen', () => {
             .toHaveBeenCalledTimes(1);
     });
 
-    test('não deve disponibilizar cancelamento nesta fase', async () => {
-
+    test('deve disponibilizar cancelamento para convite pendente', async () => {
         await renderizar();
+        expect(await screen.findByTestId(`cancelar-convite-${conviteId}`)).toBeTruthy();
+    });
 
-        await screen.findByText('cuidador@exemplo.com');
-
-        expect(
-            screen.queryByTestId(
-                `cancelar-convite-${conviteId}`
-            )
-        ).toBeNull();
+    test.each(['Voltar', 'Cancelar convite'])('deve tratar confirmação: %s', async (acao) => {
+        const alerta = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+        try {
+            await renderizar();
+            const botao = await screen.findByTestId(`cancelar-convite-${conviteId}`);
+            await fireEvent.press(botao);
+            expect(cancelarConvite).not.toHaveBeenCalled();
+            const botoes = alerta.mock.calls[0][2];
+            const cancelado = {...resposta.convites[0], status: 'cancelado'};
+            cancelarConvite.mockResolvedValue({convite: cancelado});
+            listarConvites.mockResolvedValue({...resposta, resumo: {...resposta.resumo, pendentes: 0, cancelados: 1}, convites: [cancelado]});
+            await act(async () => { await botoes.find(b => b.text === acao).onPress(); });
+            if (acao === 'Voltar') {
+                expect(cancelarConvite).not.toHaveBeenCalled();
+            } else {
+                expect(cancelarConvite).toHaveBeenCalledWith(token, conviteId);
+                expect(listarConvites).toHaveBeenCalledTimes(2);
+                expect(screen.queryByTestId(`cancelar-convite-${conviteId}`)).toBeNull();
+            }
+        } finally { alerta.mockRestore(); }
     });
 
     async function abrirFormulario() {
@@ -672,12 +688,26 @@ describe('CareInvitationsScreen', () => {
                 expect(listarConvites)
                     .toHaveBeenCalledTimes(2);
 
-                expect(alerta).toHaveBeenCalledWith(
-                    'Convite criado com sucesso',
-                    expect.stringContaining('a'.repeat(64)),
-                    expect.any(Array),
-                    { cancelable: false }
-                );
+               
+                expect(
+                    screen.getByText('Convite criado com sucesso!')
+                ).toBeTruthy();
+
+                expect(
+                    screen.getByTestId('codigo-convite')
+                ).toHaveTextContent('a'.repeat(64));
+
+                expect(
+                    screen.getByTestId('copiar-codigo-convite')
+                ).toBeTruthy();
+
+                expect(
+                    screen.getByTestId('compartilhar-convite')
+                ).toBeTruthy();
+
+                expect(
+                    screen.getByTestId('concluir-convite')
+                ).toBeTruthy();
 
             });
 

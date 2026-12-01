@@ -55,3 +55,12 @@ export function validarRespostaCriacao(resposta, emailEsperado) {
 
     return convite;
 }
+
+export function validarRespostaCancelamento(resposta, esperado) {
+    const convite = resposta?.convite;
+    if (!convite || convite.id !== esperado.id ||
+        convite.email !== esperado.email || convite.status !== 'cancelado') {
+        throw new Error('Não foi possível confirmar o cancelamento.');
+    }
+    return convite;
+}
