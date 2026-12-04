@@ -1,0 +1,20 @@
+import { conectarBanco } from '../../src/database/database';
+import { cadastrarCompartilhado, editarCompartilhado, excluirCompartilhado, listarCompartilhados } from '../../src/repositories/sharedMedicationRepository';
+import { definirLembrete } from '../../src/repositories/reminderPreferenceRepository';
+jest.mock('../../src/database/database',()=>({conectarBanco:jest.fn()}));
+const ctx={usuarioId:'a'.repeat(24),idosoId:'b'.repeat(24),papel:'administrador'};
+const id='12345678-1234-4234-8234-123456789abc';
+const dados={nome:'Exemplo',dosagem:'1 unidade',horario:'08:00',observacoes:''};
+let db;
+beforeEach(()=>{
+ db={execAsync:jest.fn(),runAsync:jest.fn(),getAllAsync:jest.fn().mockResolvedValue([]),getFirstAsync:jest.fn().mockResolvedValue({versao:0,estado:'pendente'}),withExclusiveTransactionAsync:jest.fn(async fn=>fn(db))};
+ conectarBanco.mockResolvedValue(db);
+});
+test('cadastro e fila na transação',async()=>{await cadastrarCompartilhado(ctx,id,dados);expect(db.withExclusiveTransactionAsync).toHaveBeenCalledTimes(1);expect(db.runAsync).toHaveBeenCalledTimes(2);expect(db.runAsync.mock.calls[1][1][3]).toBe('criar');});
+test.each([cadastrarCompartilhado,editarCompartilhado,excluirCompartilhado])('cuidador não altera agenda',async fn=>{await expect(fn({...ctx,papel:'cuidador'},id,dados)).rejects.toThrow('administrador');expect(conectarBanco).not.toHaveBeenCalled();});
+test('consulta escopada',async()=>{await listarCompartilhados(ctx);expect(db.getAllAsync.mock.calls[0][1]).toEqual([ctx.usuarioId,ctx.idosoId]);});
+test('edição antes do envio mantém cadastro',async()=>{await editarCompartilhado(ctx,id,dados);expect(db.runAsync.mock.calls[1][1][3]).toBe('criar');});
+test('edição remota preserva versão base',async()=>{db.getFirstAsync.mockResolvedValue({versao:3,estado:'sincronizado'});await editarCompartilhado(ctx,id,dados);expect(JSON.parse(db.runAsync.mock.calls[1][1][4]).versao).toBe(3);});
+test('exclusão de cadastro não enviado cancela fila',async()=>{await excluirCompartilhado(ctx,id);expect(db.runAsync).toHaveBeenCalledTimes(3);expect(db.runAsync.mock.calls[0][0]).toContain('DELETE FROM operacoes_pendentes');});
+test('cuidador pode configurar lembrete',async()=>{await definirLembrete({...ctx,papel:'cuidador'},id,true);expect(db.runAsync.mock.calls[0][1]).toEqual([ctx.usuarioId,ctx.idosoId,id,1]);});
+test('conflito bloqueia edição',async()=>{db.getFirstAsync.mockResolvedValue({versao:3,estado:'conflito'});await expect(editarCompartilhado(ctx,id,dados)).rejects.toThrow();expect(db.runAsync).not.toHaveBeenCalled();});

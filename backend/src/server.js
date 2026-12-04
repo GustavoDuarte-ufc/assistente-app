@@ -18,6 +18,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/idosos', idosoRoutes);
 app.use('/api/convites', conviteRoutes);
 app.use('/api/cuidadores', cuidadorRoutes);
+app.use('/api/medicamentos', require('./routes/medicamentoRoutes'));
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -41,6 +42,7 @@ async function iniciarServidor() {
     // Garantir índices antes de aceitar requisições.
     await require('./models/Convite').init();
     await require('./models/User').init();
+    await require('./models/Medicamento').init();
 
     app.listen(PORT, process.env.NODE_ENV === 'test' ? '127.0.0.1' : '0.0.0.0', () => {
       console.log(`Servidor rodando na porta ${PORT}`);

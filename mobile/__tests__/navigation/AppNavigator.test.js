@@ -18,10 +18,29 @@ jest.mock('../../src/contexts/AuthContext', () => ({
     useAuth: jest.fn()
 }));
 
+jest.mock(
+  '../../src/components/SharedAgendaRuntime',
+  () => ({
+    __esModule: true,
+    default: () => null,
+  })
+);
+
+jest.mock('../../src/screens/SettingsScreen', () => {
+  return {
+    __esModule: true,
+    default: () => null,
+  };
+});
+
 jest.mock('../../src/contexts/CareContext', () => ({
     useCare: jest.fn()
 }));
 
+jest.mock('../../src/screens/SharedAgendaScreen', () => ({
+    __esModule: true,
+    default: () => null,
+}));
 
 // MOCK DA NAVEGAÇÃO
 
@@ -219,7 +238,7 @@ const rotasPublicas = [
 
 const rotasPrivadas = [
     'Home',
-    'Medicamento',
+    'SharedAgenda',
     'CareTeam'
 ];
 

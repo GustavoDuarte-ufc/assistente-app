@@ -10,6 +10,11 @@ import {
 } from '../services/notificationService';
 
 import {
+  iniciarSessaoLembretes,
+  encerrarSessaoLembretes,
+} from '../services/reminderSessionService';
+
+import {
   login as loginAPI
 } from '../services/authService';
 
@@ -54,7 +59,7 @@ export function AuthProvider({ children }) {
         const dados = await recuperarSessao();
 
         if (sessaoValida(dados)) {
-
+          iniciarSessaoLembretes(dados.usuario.id);
           setSessao(dados);
 
         } else if (dados) {
@@ -106,6 +111,9 @@ export function AuthProvider({ children }) {
 
     await salvarSessao(novaSessao);
 
+    iniciarSessaoLembretes(
+      novaSessao.usuario.id
+    );
     setSessao(novaSessao);
 
   }
@@ -114,19 +122,17 @@ export function AuthProvider({ children }) {
   // REALIZAR LOGOUT
 
   async function fazerLogout() {
+    encerrarSessaoLembretes();
 
     if (sessao?.usuario?.id) {
-
       await cancelarLembretesUsuario(
         sessao.usuario.id
       );
-
     }
 
     await removerSessao();
 
     setSessao(null);
-
   }
 
   return (
