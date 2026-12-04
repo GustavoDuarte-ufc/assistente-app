@@ -18,6 +18,7 @@ O projeto utiliza uma estratégia simplificada de Git Flow.
 | refactor/* | Melhorias estruturais |
 | docs/* | Documentação |
 | release/* | Preparação de versões |
+| agent_dev | Desenvolvimento do agente de IA |
 
 ## Fluxo de desenvolvimento
 

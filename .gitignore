@@ -59,3 +59,11 @@ Thumbs.db
 # IDEs
 .vscode/
 .idea/
+
+.venv/
+__pycache__/
+.env
+*.pyc
+.pytest_cache/
+data/
+reports/
