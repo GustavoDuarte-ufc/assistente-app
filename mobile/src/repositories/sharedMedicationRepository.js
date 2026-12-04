@@ -7,11 +7,25 @@ export async function bancoCompartilhado() {
   await db.execAsync(sharedMedicationSchema);
   return db;
 }
+
 export async function listarCompartilhados(ctx) {
   const scope = escopo(ctx);
   const db = await bancoCompartilhado();
-  return db.getAllAsync('SELECT * FROM medicamentos_compartilhados WHERE usuario_id = ? AND idoso_id = ? AND excluido_em IS NULL ORDER BY horario, client_id', scope);
+
+  return db.getAllAsync(
+    `SELECT *
+     FROM medicamentos_compartilhados
+     WHERE usuario_id = ?
+       AND idoso_id = ?
+       AND (
+         excluido_em IS NULL
+         OR estado = 'conflito'
+       )
+     ORDER BY horario, client_id`,
+    scope
+  );
 }
+
 async function fila(tx, chave, tipo, payload) {
   await tx.runAsync(`INSERT INTO operacoes_pendentes(usuario_id,idoso_id,client_id,tipo,payload) VALUES(?,?,?,?,?) ON CONFLICT(usuario_id,idoso_id,client_id) DO UPDATE SET tipo=excluded.tipo,payload=excluded.payload`, [...chave,tipo,JSON.stringify(payload)]);
 }

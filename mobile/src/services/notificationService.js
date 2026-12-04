@@ -133,6 +133,7 @@ export async function agendarLembrete(medicamento) {
       }
 
     });
+  
 
   return notificacaoId;
 

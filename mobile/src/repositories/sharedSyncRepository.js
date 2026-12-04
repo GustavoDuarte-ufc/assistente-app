@@ -30,4 +30,117 @@ export async function aplicarAgenda(ctx,resposta){
  const db=await bancoCompartilhado();await db.withExclusiveTransactionAsync(async tx=>{for(const m of lista){const chave=[...scope,m.clientId];const local=await tx.getFirstAsync(`SELECT estado FROM medicamentos_compartilhados WHERE ${filtro}`,chave);if(!local||local.estado==='sincronizado')await gravar(tx,chave,m);}});
 }
 // Resolução explícita: descartar a alteração local somente após confirmação do usuário.
-export async function aceitarVersaoServidor(ctx,remoto){const m=validarRemoto(ctx,remoto),chave=[...escopo(ctx,true),m.clientId],db=await bancoCompartilhado();await db.withExclusiveTransactionAsync(async tx=>{const local=await tx.getFirstAsync(`SELECT estado,servidor_id FROM medicamentos_compartilhados WHERE ${filtro}`,chave);if(local?.estado!=='conflito'||(local.servidor_id&&local.servidor_id!==m.id))throw Error('Conflito indisponível.');await gravar(tx,chave,m);await tx.runAsync(`DELETE FROM operacoes_pendentes WHERE ${filtro}`,chave);});}
+export async function aceitarVersaoServidor(ctx, remoto) {
+  const m = validarRemoto(ctx, remoto);
+
+  const chave = [
+    ...escopo(ctx, true),
+    m.clientId
+  ];
+
+  const db = await bancoCompartilhado();
+
+  await db.withExclusiveTransactionAsync(async tx => {
+    const local = await tx.getFirstAsync(
+      `SELECT estado, servidor_id, versao
+       FROM medicamentos_compartilhados
+       WHERE ${filtro}`,
+      chave
+    );
+
+    if (
+      local?.estado !== 'conflito' ||
+      (local.servidor_id && local.servidor_id !== m.id)
+    ) {
+      throw Error('Conflito indisponível.');
+    }
+
+    if (m.versao < local.versao) {
+      throw Error('A versão recebida está desatualizada.');
+    }
+
+    await gravar(tx, chave, m);
+
+    await tx.runAsync(
+      `DELETE FROM operacoes_pendentes WHERE ${filtro}`,
+      chave
+    );
+  });
+}
+
+export async function reaplicarVersaoLocal(ctx, remoto) {
+  const m = validarRemoto(ctx, remoto);
+
+  const chave = [
+    ...escopo(ctx, true),
+    m.clientId
+  ];
+
+  const db = await bancoCompartilhado();
+
+  await db.withExclusiveTransactionAsync(async tx => {
+    const local = await tx.getFirstAsync(
+      `SELECT * FROM medicamentos_compartilhados
+       WHERE ${filtro}`,
+      chave
+    );
+
+    if (
+      local?.estado !== 'conflito' ||
+      (local.servidor_id && local.servidor_id !== m.id) ||
+      m.versao < local.versao
+    ) {
+      throw Error('Conflito indisponível ou desatualizado.');
+    }
+
+    if (m.excluidoEm) {
+      throw Error(
+        'O medicamento foi excluído no servidor.'
+      );
+    }
+
+    const operacao = await tx.getFirstAsync(
+      `SELECT * FROM operacoes_pendentes
+       WHERE ${filtro}`,
+      chave
+    );
+
+    if (!operacao) {
+      throw Error('Operação local não encontrada.');
+    }
+
+    const excluir = operacao.tipo === 'excluir';
+
+    const payload = excluir
+      ? { versao: m.versao }
+      : {
+          versao: m.versao,
+          ...campos({
+            nome: local.nome,
+            dosagem: local.dosagem,
+            horario: local.horario,
+            observacoes: local.observacoes
+          })
+        };
+
+    await tx.runAsync(
+      `UPDATE medicamentos_compartilhados
+       SET servidor_id = ?,
+           versao = ?,
+           estado = 'pendente'
+       WHERE ${filtro}`,
+      [m.id, m.versao, ...chave]
+    );
+
+    await tx.runAsync(
+      `UPDATE operacoes_pendentes
+       SET tipo = ?, payload = ?
+       WHERE ${filtro}`,
+      [
+        excluir ? 'excluir' : 'editar',
+        JSON.stringify(payload),
+        ...chave
+      ]
+    );
+  });
+}

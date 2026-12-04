@@ -7,6 +7,8 @@ import {
     StyleSheet
 } from 'react-native';
 
+import SettingsScreen from '../screens/SettingsScreen';
+
 import CareTeamScreen from '../screens/CareTeamScreen';
 import CareInvitationsScreen from '../screens/CareInvitationsScreen';
 
@@ -23,16 +25,21 @@ import { useCare } from '../contexts/CareContext';
 
 import { colors } from '../theme/colors';
 
+import SharedAgendaRuntime
+  from '../components/SharedAgendaRuntime';
+
+import SharedAgendaScreen
+  from '../screens/SharedAgendaScreen';
+
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 
 import CareEnvironmentScreen from '../screens/CareEnvironmentScreen';
-import ElderlyRegisterScreen from '../screens/ElderlyregisterScreen';
+import ElderlyRegisterScreen from '../screens/ElderlyRegisterScreen';
 import AcceptInvitationScreen from '../screens/AcceptInvitationScreen';
 import CareConnectionScreen from '../screens/CareConnectionScreen';
 
 import HomeScreen from '../screens/HomeScreen';
-import MedicamentoScreen from '../screens/MedicamentoScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -75,6 +82,8 @@ export default function AppNavigator() {
         (carregando || status === 'inativo');
 
     return (
+        <>
+        <SharedAgendaRuntime />
         <NavigationContainer>
 
             <Stack.Navigator screenOptions={{
@@ -125,8 +134,19 @@ export default function AppNavigator() {
                         />
 
                         <Stack.Screen
-                            name="Medicamento"
-                            component={MedicamentoScreen}
+                        name="Settings"
+                        component={SettingsScreen}
+                        options={{
+                            title: 'Configurações',
+                        }}
+                        />
+
+                        <Stack.Screen
+                            name="SharedAgenda"
+                            component={SharedAgendaScreen}
+                            options={{
+                                title: 'Medicamentos'
+                            }}
                         />
 
                         <Stack.Screen
@@ -190,6 +210,7 @@ export default function AppNavigator() {
             </Stack.Navigator>
 
         </NavigationContainer>
+        </>
     );
 }
 
