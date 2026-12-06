@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 import {
@@ -8,13 +9,18 @@ import {
   StyleSheet,
 } from 'react-native';
 
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  MaterialCommunityIcons,
+} from '@expo/vector-icons';
 
 import { useAuth } from '../contexts/AuthContext';
 import { useCare } from '../contexts/CareContext';
 
-import DashboardModules from '../components/DashboardModules';
-import CareProfileCard from '../components/CareProfileCard';
+import DashboardModules
+  from '../components/DashboardModules';
+
+import CareProfileCard
+  from '../components/CareProfileCard';
 
 export default function HomeScreen({ navigation }) {
   const { usuario } = useAuth();
@@ -42,7 +48,9 @@ export default function HomeScreen({ navigation }) {
           accessibilityLabel="Configurações"
           testID="home-configuracoes"
           style={styles.configuracoes}
-          onPress={() => navigation.navigate('Settings')}
+          onPress={() =>
+            navigation.navigate('Settings')
+          }
         >
           <MaterialCommunityIcons
             name="cog-outline"
@@ -61,7 +69,8 @@ export default function HomeScreen({ navigation }) {
           />
 
           <Text style={styles.avisoTexto}>
-            Dados salvos no dispositivo. Podem estar desatualizados.
+            Dados salvos no dispositivo.
+            Podem estar desatualizados.
           </Text>
         </View>
       )}
@@ -70,7 +79,18 @@ export default function HomeScreen({ navigation }) {
 
       <DashboardModules
         ocupado={false}
-        onMedicamentos={() => navigation.navigate('SharedAgenda')}
+
+        onMedicamentos={() =>
+          navigation.navigate('SharedAgenda')
+        }
+
+        onRelatorios={() =>
+          navigation.navigate('Reports')
+        }
+
+        onContatos={() =>
+          navigation.navigate('Contacts')
+        }
       />
 
       <View style={styles.rodape}>

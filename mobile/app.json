@@ -27,7 +27,8 @@
       "expo-secure-store",
       "expo-sqlite",
       "expo-notifications",
-      "expo-asset"
+      "expo-asset",
+      "expo-audio"
     ],
     "softwareKeyboardLayoutMode": "resize"
   }
