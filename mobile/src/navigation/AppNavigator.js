@@ -1,23 +1,19 @@
+
 import React from 'react';
 
 import {
-    View,
-    Text,
-    ActivityIndicator,
-    StyleSheet
+  View,
+  Text,
+  ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 
-import SettingsScreen from '../screens/SettingsScreen';
-
-import CareTeamScreen from '../screens/CareTeamScreen';
-import CareInvitationsScreen from '../screens/CareInvitationsScreen';
-
 import {
-    NavigationContainer
+  NavigationContainer,
 } from '@react-navigation/native';
 
 import {
-    createNativeStackNavigator
+  createNativeStackNavigator,
 } from '@react-navigation/native-stack';
 
 import { useAuth } from '../contexts/AuthContext';
@@ -28,204 +24,288 @@ import { colors } from '../theme/colors';
 import SharedAgendaRuntime
   from '../components/SharedAgendaRuntime';
 
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
+import HomeScreen from '../screens/HomeScreen';
+import SettingsScreen from '../screens/SettingsScreen';
+
 import SharedAgendaScreen
   from '../screens/SharedAgendaScreen';
 
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen from '../screens/RegisterScreen';
+import CareTeamScreen
+  from '../screens/CareTeamScreen';
 
-import CareEnvironmentScreen from '../screens/CareEnvironmentScreen';
-import ElderlyRegisterScreen from '../screens/ElderlyRegisterScreen';
-import AcceptInvitationScreen from '../screens/AcceptInvitationScreen';
-import CareConnectionScreen from '../screens/CareConnectionScreen';
+import CareInvitationsScreen
+  from '../screens/CareInvitationsScreen';
 
-import HomeScreen from '../screens/HomeScreen';
+import CareEnvironmentScreen
+  from '../screens/CareEnvironmentScreen';
+
+import ElderlyRegisterScreen
+  from '../screens/ElderlyRegisterScreen';
+
+import AcceptInvitationScreen
+  from '../screens/AcceptInvitationScreen';
+
+import CareConnectionScreen
+  from '../screens/CareConnectionScreen';
+
+import ReportsScreen
+  from '../screens/ReportsScreen';
+
+import ReportFormScreen
+  from '../screens/ReportFormScreen';
+
+import ReportDraftsScreen
+  from '../screens/ReportDraftsScreen';
+
+import ContactsScreen
+  from '../screens/ContactsScreen';
+
+import ContactFormScreen
+  from '../screens/ContactFormScreen';
 
 const Stack = createNativeStackNavigator();
 
 function LoadingScreen() {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator
+        size="large"
+        color={colors.primary}
+      />
 
-    return (
-        <View style={styles.loading}>
-
-            <ActivityIndicator
-                size="large"
-                color={colors.primary}
-            />
-
-            <Text style={styles.loadingText}>
-                Carregando ambiente de cuidado...
-            </Text>
-
-        </View>
-    );
+      <Text style={styles.loadingText}>
+        Carregando ambiente de cuidado...
+      </Text>
+    </View>
+  );
 }
 
 export default function AppNavigator() {
+  const {
+    autenticado,
+    inicializando,
+    usuario,
+  } = useAuth();
 
-    const {
-        autenticado,
-        inicializando,
-        usuario
-    } = useAuth();
+  const {
+    status,
+    carregando,
+    possuiVinculo,
+    idosoId,
+    administrador,
+  } = useCare();
 
-    const {
-        status,
-        carregando,
-        possuiVinculo,
-        idosoId,
-        administrador
-    } = useCare();
+  const verificandoAmbiente =
+    autenticado &&
+    (carregando || status === 'inativo');
 
-    const verificandoAmbiente =
-        autenticado &&
-        (carregando || status === 'inativo');
+  return (
+    <>
+      <SharedAgendaRuntime />
 
-    return (
-        <>
-        <SharedAgendaRuntime />
-        <NavigationContainer>
+      <NavigationContainer>
+        <Stack.Navigator
+          screenOptions={{
+            headerStyle: {
+              backgroundColor: colors.primary,
+            },
 
-            <Stack.Navigator screenOptions={{
-                headerStyle: { backgroundColor: colors.primary },
-                headerTintColor: colors.white,
-                headerTitleStyle: { fontWeight: '600' },
-                headerShadowVisible: false,
-                contentStyle: { backgroundColor: colors.background }
-            }}>
+            headerTintColor: colors.white,
 
-                {inicializando || verificandoAmbiente ? (
+            headerTitleStyle: {
+              fontWeight: '600',
+            },
 
-                    <Stack.Group navigationKey="loading">
+            headerShadowVisible: false,
 
-                        <Stack.Screen
-                            name="Loading"
-                            component={LoadingScreen}
-                            options={{ headerShown: false }}
-                        />
+            contentStyle: {
+              backgroundColor: colors.background,
+            },
+          }}
+        >
+          {inicializando || verificandoAmbiente ? (
 
-                    </Stack.Group>
+            <Stack.Group navigationKey="loading">
+              <Stack.Screen
+                name="Loading"
+                component={LoadingScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
+            </Stack.Group>
 
-                ) : !autenticado ? (
+          ) : !autenticado ? (
 
-                    <Stack.Group navigationKey="auth">
+            <Stack.Group navigationKey="auth">
+              <Stack.Screen
+                name="Login"
+                component={LoginScreen}
+              />
 
-                        <Stack.Screen
-                            name="Login"
-                            component={LoginScreen}
-                        />
+              <Stack.Screen
+                name="Cadastro"
+                component={RegisterScreen}
+              />
+            </Stack.Group>
 
-                        <Stack.Screen
-                            name="Cadastro"
-                            component={RegisterScreen}
-                        />
+          ) : possuiVinculo ? (
 
-                    </Stack.Group>
+            <Stack.Group
+              navigationKey={
+                `care-${usuario.id}-${idosoId}`
+              }
+            >
+              <Stack.Screen
+                name="Home"
+                component={HomeScreen}
+              />
 
-                ) : possuiVinculo ? (
+              <Stack.Screen
+                name="Settings"
+                component={SettingsScreen}
+                options={{
+                  title: 'Configurações',
+                }}
+              />
 
-                    <Stack.Group
-                        navigationKey={`care-${usuario.id}-${idosoId}`}
-                    >
+              <Stack.Screen
+                name="SharedAgenda"
+                component={SharedAgendaScreen}
+                options={{
+                  title: 'Medicamentos',
+                }}
+              />
 
-                        <Stack.Screen
-                            name="Home"
-                            component={HomeScreen}
-                        />
+              <Stack.Screen
+                name="Reports"
+                component={ReportsScreen}
+                options={{
+                  title: 'Relatórios',
+                }}
+              />
 
-                        <Stack.Screen
-                        name="Settings"
-                        component={SettingsScreen}
-                        options={{
-                            title: 'Configurações',
-                        }}
-                        />
+              <Stack.Screen
+                name="ReportForm"
+                component={ReportFormScreen}
+                options={{
+                  title: 'Registro de cuidado',
+                }}
+              />
 
-                        <Stack.Screen
-                            name="SharedAgenda"
-                            component={SharedAgendaScreen}
-                            options={{
-                                title: 'Medicamentos'
-                            }}
-                        />
+              <Stack.Screen
+                name="ReportDrafts"
+                component={ReportDraftsScreen}
+                options={{
+                  title: 'Rascunhos',
+                }}
+              />
 
-                        <Stack.Screen
-                            name="CareTeam"
-                            component={CareTeamScreen}
-                            options={{ headerShown: false }}
-                        />
+              <Stack.Screen
+                name="Contacts"
+                component={ContactsScreen}
+                options={{
+                  title: 'Contatos e endereços',
+                }}
+              />
 
-                        {administrador && (
-                            <Stack.Screen
-                                name="CareInvitations"
-                                component={CareInvitationsScreen}
-                                options={{ headerShown: false }}
-                            />
-                        )}
+              <Stack.Screen
+                name="CareTeam"
+                component={CareTeamScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
 
-                    </Stack.Group>
+              {administrador && (
+                <>
+                  <Stack.Screen
+                    name="ContactForm"
+                    component={ContactFormScreen}
+                    options={{
+                      title: 'Informações importantes',
+                    }}
+                  />
 
-                ) : status === 'sem_vinculo' ? (
+                  <Stack.Screen
+                    name="CareInvitations"
+                    component={CareInvitationsScreen}
+                    options={{
+                      headerShown: false,
+                    }}
+                  />
+                </>
+              )}
+            </Stack.Group>
 
-                    <Stack.Group
-                        navigationKey={`onboarding-${usuario.id}`}
-                    >
+          ) : status === 'sem_vinculo' ? (
 
-                        <Stack.Screen
-                            name="CareEnvironment"
-                            component={CareEnvironmentScreen}
-                            options={{ headerShown: false }}
-                        />
+            <Stack.Group
+              navigationKey={
+                `onboarding-${usuario.id}`
+              }
+            >
+              <Stack.Screen
+                name="CareEnvironment"
+                component={CareEnvironmentScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
 
-                        <Stack.Screen
-                            name="ElderlyRegister"
-                            component={ElderlyRegisterScreen}
-                            options={{ headerShown: false }}
-                        />
+              <Stack.Screen
+                name="ElderlyRegister"
+                component={ElderlyRegisterScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
 
-                        <Stack.Screen
-                            name="AcceptInvitation"
-                            component={AcceptInvitationScreen}
-                            options={{ headerShown: false }}
-                        />
+              <Stack.Screen
+                name="AcceptInvitation"
+                component={AcceptInvitationScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
+            </Stack.Group>
 
-                    </Stack.Group>
+          ) : (
 
-                ) : (
+            <Stack.Group
+              navigationKey={
+                `connection-${usuario.id}`
+              }
+            >
+              <Stack.Screen
+                name="CareConnection"
+                component={CareConnectionScreen}
+                options={{
+                  headerShown: false,
+                }}
+              />
+            </Stack.Group>
 
-                    <Stack.Group
-                        navigationKey={`connection-${usuario.id}`}
-                    >
-
-                        <Stack.Screen
-                            name="CareConnection"
-                            component={CareConnectionScreen}
-                            options={{ headerShown: false }}
-                        />
-
-                    </Stack.Group>
-
-                )}
-
-            </Stack.Navigator>
-
-        </NavigationContainer>
-        </>
-    );
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </>
+  );
 }
 
 const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
-    loading: {
-        flex: 1,
-        backgroundColor: colors.background,
-        alignItems: 'center',
-        justifyContent: 'center'
-    },
-
-    loadingText: {
-        marginTop: 16,
-        color: colors.textSecondary,
-        fontSize: 15
-    }
+  loadingText: {
+    marginTop: 16,
+    color: colors.textSecondary,
+    fontSize: 15,
+  },
 });
