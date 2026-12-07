@@ -8,63 +8,52 @@ import {
 import AppNavigator from '../../src/navigation/AppNavigator';
 
 import { useAuth } from '../../src/contexts/AuthContext';
-
 import { useCare } from '../../src/contexts/CareContext';
 
 
+// ==========================================
 // MOCK DOS CONTEXTOS
+// ==========================================
 
 jest.mock('../../src/contexts/AuthContext', () => ({
     useAuth: jest.fn()
 }));
 
-jest.mock(
-  '../../src/components/SharedAgendaRuntime',
-  () => ({
-    __esModule: true,
-    default: () => null,
-  })
-);
-
-jest.mock('../../src/screens/SettingsScreen', () => {
-  return {
-    __esModule: true,
-    default: () => null,
-  };
-});
-
 jest.mock('../../src/contexts/CareContext', () => ({
     useCare: jest.fn()
 }));
 
-jest.mock('../../src/screens/SharedAgendaScreen', () => ({
+
+// ==========================================
+// MOCK DOS COMPONENTES
+// ==========================================
+
+jest.mock('../../src/components/SharedAgendaRuntime', () => ({
     __esModule: true,
-    default: () => null,
+    default: () => null
 }));
 
+
+// ==========================================
 // MOCK DA NAVEGAÇÃO
+// ==========================================
 
 jest.mock('@react-navigation/native', () => {
 
     const React = require('react');
-
     const { View } = require('react-native');
 
     return {
-
         NavigationContainer: ({ children }) => (
             <View>{children}</View>
         )
-
     };
 
 });
 
-
 jest.mock('@react-navigation/native-stack', () => {
 
     const React = require('react');
-
     const { View, Text } = require('react-native');
 
     return {
@@ -92,7 +81,9 @@ jest.mock('@react-navigation/native-stack', () => {
 });
 
 
+// ==========================================
 // MOCK DAS TELAS
+// ==========================================
 
 jest.mock('../../src/screens/LoginScreen', () => () => null);
 
@@ -112,15 +103,54 @@ jest.mock('../../src/screens/AcceptInvitationScreen', () => () => null);
 
 jest.mock('../../src/screens/CareConnectionScreen', () => () => null);
 
+jest.mock('../../src/screens/SettingsScreen', () => ({
+    __esModule: true,
+    default: () => null
+}));
 
-// MOCK DOS ÍCONES
-
-jest.mock('@expo/vector-icons', () => ({
-    MaterialCommunityIcons: () => null
+jest.mock('../../src/screens/SharedAgendaScreen', () => ({
+    __esModule: true,
+    default: () => null
 }));
 
 
+// ==========================================
+// MOCK DA TELA DE RELATÓRIO COM ÁUDIO
+// ==========================================
+
+jest.mock('../../src/screens/ReportFormScreen', () => ({
+    __esModule: true,
+    default: () => null
+}));
+
+
+// ==========================================
+// MOCK DOS MÓDULOS NATIVOS
+// ==========================================
+
+jest.mock('expo-speech', () => ({
+    speak: jest.fn(),
+    stop: jest.fn(async () => {}),
+    isSpeakingAsync: jest.fn(async () => false),
+    getAvailableVoicesAsync: jest.fn(async () => [])
+}));
+
+
+// ==========================================
+// MOCK DOS ÍCONES
+// ==========================================
+
+jest.mock('@expo/vector-icons', () => ({
+    MaterialCommunityIcons: () => null,
+    Ionicons: () => null,
+    Feather: () => null,
+    FontAwesome: () => null
+}));
+
+
+// ==========================================
 // DADOS SIMULADOS
+// ==========================================
 
 const usuario = {
     id: '674000000000000000000002',
@@ -128,9 +158,7 @@ const usuario = {
     email: 'ana@teste.com'
 };
 
-
 const IDOSO_ID = '674000000000000000000001';
-
 
 const estadoAuthInicial = {
     autenticado: false,
@@ -138,7 +166,6 @@ const estadoAuthInicial = {
     usuario: null,
     sessao: null
 };
-
 
 const estadoCareInicial = {
     status: 'inativo',
@@ -154,7 +181,9 @@ const estadoCareInicial = {
 };
 
 
+// ==========================================
 // FUNÇÕES AUXILIARES
+// ==========================================
 
 function autenticarUsuario() {
 
@@ -230,11 +259,14 @@ function verificarRotasAusentes(rotas) {
 }
 
 
+// ==========================================
+// ROTAS
+// ==========================================
+
 const rotasPublicas = [
     'Login',
     'Cadastro'
 ];
-
 
 const rotasPrivadas = [
     'Home',
@@ -242,13 +274,11 @@ const rotasPrivadas = [
     'CareTeam'
 ];
 
-
 const rotasOnboarding = [
     'CareEnvironment',
     'ElderlyRegister',
     'AcceptInvitation'
 ];
-
 
 const todasRotas = [
     ...rotasPublicas,
@@ -274,11 +304,13 @@ function verificarRotasExclusivas(rotasPermitidas) {
 }
 
 
+// ==========================================
 // CONFIGURAÇÃO INICIAL
+// ==========================================
 
 beforeEach(() => {
 
-    jest.resetAllMocks();
+    jest.clearAllMocks();
 
     useAuth.mockReturnValue({
         ...estadoAuthInicial
@@ -291,7 +323,9 @@ beforeEach(() => {
 });
 
 
+// ==========================================
 // TESTES
+// ==========================================
 
 describe('AppNavigator', () => {
 

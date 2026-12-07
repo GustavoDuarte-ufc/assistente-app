@@ -8,6 +8,10 @@ const User = require('../models/User');
 const agente = require('../services/aiAgentService');
 
 const {
+    registrarRelatorio
+} = require('../services/careHistoryIntegration');
+
+const {
     validarRelatorio,
     validarClientId,
     validarVersao,
@@ -15,14 +19,12 @@ const {
 } = require('../validators/relatorioValidator');
 
 function erro(res, status, mensagem) {
-
     return res.status(status).json({
         mensagem
     });
 }
 
 function publico(documento) {
-
     const dados = documento.toObject
         ? documento.toObject()
         : documento;
@@ -40,11 +42,8 @@ function publico(documento) {
 }
 
 function proteger(funcao) {
-
     return async (req, res) => {
-
         try {
-
             const usuario = req.usuario;
 
             if (
@@ -87,14 +86,13 @@ function proteger(funcao) {
             });
 
         } catch (e) {
-
             console.error(
                 'Falha em relatórios:',
                 e.name
             );
 
             const status = [
-                400, 403, 413, 422, 502, 503, 504
+                400, 403, 409, 413, 422, 502, 503, 504
             ].includes(e.status)
                 ? e.status
                 : 500;
@@ -110,19 +108,35 @@ function proteger(funcao) {
     };
 }
 
-async function vinculoAtivo(req, scope) {
-
-    return User.exists({
-
+async function vinculoAtivo(req, scope, session) {
+    const consulta = User.exists({
         _id: req.usuario._id,
-
         idosoId: scope.idosoId,
-
         papel: {
             $in: ['administrador', 'cuidador']
         }
     });
+
+    if (session) {
+        consulta.session(session);
+    }
+
+    return consulta;
 }
+
+async function verificarVinculo(req, scope, session) {
+    if (!await vinculoAtivo(req, scope, session)) {
+        const e = new Error(
+            'Vínculo de cuidado encerrado.'
+        );
+
+        e.status = 403;
+
+        throw e;
+    }
+}
+
+// PROCESSAR ÁUDIO COM IA
 
 exports.processarAudio = proteger(
     async (req, res, scope) => {
@@ -147,13 +161,14 @@ exports.processarAudio = proteger(
     }
 );
 
+// PROCESSAR TEXTO COM IA
+
 exports.processarTexto = proteger(
     async (req, res, scope) => {
 
         let relato;
 
         try {
-
             relato = texto(
                 req.body?.relato,
                 5000,
@@ -161,7 +176,6 @@ exports.processarTexto = proteger(
             );
 
         } catch (e) {
-
             return erro(res, 400, e.message);
         }
 
@@ -185,6 +199,8 @@ exports.processarTexto = proteger(
     }
 );
 
+// CADASTRAR RELATÓRIO
+
 exports.criar = proteger(
     async (req, res, scope) => {
 
@@ -192,7 +208,6 @@ exports.criar = proteger(
         let clientId;
 
         try {
-
             dados = validarRelatorio(req.body);
 
             clientId = validarClientId(
@@ -200,7 +215,6 @@ exports.criar = proteger(
             );
 
         } catch (e) {
-
             return erro(res, 400, e.message);
         }
 
@@ -209,40 +223,62 @@ exports.criar = proteger(
             .update(JSON.stringify(dados))
             .digest('hex');
 
+        let relatorio;
+
         try {
 
-            const relatorio = await Relatorio.create({
+            await mongoose.connection.transaction(
+                async session => {
 
-                ...dados,
-                ...scope,
+                    await verificarVinculo(
+                        req,
+                        scope,
+                        session
+                    );
 
-                clientId,
+                    relatorio = new Relatorio({
+                        ...dados,
+                        ...scope,
 
-                criadoPor: req.usuario._id,
+                        clientId,
 
-                atualizadoPor: req.usuario._id,
+                        criadoPor: req.usuario._id,
 
-                revisadoEm: new Date(),
+                        atualizadoPor: req.usuario._id,
 
-                hashCriacao
-            });
+                        revisadoEm: new Date(),
+
+                        hashCriacao
+                    });
+
+                    await relatorio.save({
+                        session
+                    });
+
+                    await registrarRelatorio(
+                        req.usuario,
+                        relatorio,
+                        'criado',
+                        session
+                    );
+                }
+            );
 
             return res.status(201).json({
                 relatorio: publico(relatorio)
             });
 
         } catch (e) {
-
             if (e.code !== 11000) {
                 throw e;
             }
         }
 
-        const existente = await Relatorio.findOne({
+        // Preserva a idempotência da sincronização.
 
+        const existente = await Relatorio.findOne({
             ...scope,
             clientId
-
         }).select('+hashCriacao');
 
         if (
@@ -264,6 +300,8 @@ exports.criar = proteger(
         });
     }
 );
+
+// LISTAR RELATÓRIOS
 
 exports.listar = proteger(
     async (req, res, scope) => {
@@ -307,7 +345,6 @@ exports.listar = proteger(
         ]);
 
         return res.json({
-
             idosoId: String(scope.idosoId),
 
             pagina,
@@ -319,15 +356,14 @@ exports.listar = proteger(
     }
 );
 
+// BUSCAR RELATÓRIO
+
 exports.buscar = proteger(
     async (req, res, scope) => {
 
         const relatorio = await Relatorio.findOne({
-
             ...scope,
-
             _id: req.params.id,
-
             excluidoEm: null
         });
 
@@ -345,6 +381,8 @@ exports.buscar = proteger(
     }
 );
 
+// EDITAR RELATÓRIO
+
 exports.editar = proteger(
     async (req, res, scope) => {
 
@@ -352,7 +390,6 @@ exports.editar = proteger(
         let versao;
 
         try {
-
             dados = validarRelatorio(req.body);
 
             versao = validarVersao(
@@ -360,16 +397,12 @@ exports.editar = proteger(
             );
 
         } catch (e) {
-
             return erro(res, 400, e.message);
         }
 
         const filtro = {
-
             ...scope,
-
             _id: req.params.id,
-
             excluidoEm: null
         };
 
@@ -395,41 +428,63 @@ exports.editar = proteger(
         }
 
         // Preserva a origem e o relato original.
+
         const {
             source,
             content,
             ...campos
         } = dados;
 
-        const atualizado =
-            await Relatorio.findOneAndUpdate(
+        let atualizado = null;
 
-                {
-                    ...filtro,
-                    versao,
-                    criadoPor: req.usuario._id
-                },
+        await mongoose.connection.transaction(
+            async session => {
 
-                {
-                    $set: {
+                await verificarVinculo(
+                    req,
+                    scope,
+                    session
+                );
 
-                        ...campos,
+                atualizado =
+                    await Relatorio.findOneAndUpdate(
+                        {
+                            ...filtro,
+                            versao,
+                            criadoPor: req.usuario._id
+                        },
+                        {
+                            $set: {
+                                ...campos,
 
-                        atualizadoPor: req.usuario._id,
+                                atualizadoPor: req.usuario._id,
 
-                        revisadoEm: new Date()
-                    },
+                                revisadoEm: new Date()
+                            },
 
-                    $inc: {
-                        versao: 1
-                    }
-                },
+                            $inc: {
+                                versao: 1
+                            }
+                        },
+                        {
+                            new: true,
+                            runValidators: true,
+                            session
+                        }
+                    );
 
-                {
-                    new: true,
-                    runValidators: true
+                if (!atualizado) {
+                    return;
                 }
-            );
+
+                await registrarRelatorio(
+                    req.usuario,
+                    atualizado,
+                    'atualizado',
+                    session
+                );
+            }
+        );
 
         if (!atualizado) {
             return erro(
@@ -445,6 +500,8 @@ exports.editar = proteger(
     }
 );
 
+// EXCLUIR RELATÓRIO
+
 exports.excluir = proteger(
     async (req, res, scope) => {
 
@@ -459,53 +516,79 @@ exports.excluir = proteger(
         let versao;
 
         try {
-
             versao = validarVersao(
                 req.body?.versao
             );
 
         } catch (e) {
-
             return erro(res, 400, e.message);
         }
 
         const filtro = {
-
             ...scope,
-
             _id: req.params.id,
-
             excluidoEm: null
         };
 
-        const excluido =
-            await Relatorio.findOneAndUpdate(
+        let excluido = null;
 
-                {
-                    ...filtro,
-                    versao
-                },
+        await mongoose.connection.transaction(
+            async session => {
 
-                {
-                    $set: {
+                const administrador = await User.exists({
+                    _id: req.usuario._id,
+                    idosoId: scope.idosoId,
+                    papel: 'administrador'
+                }).session(session);
 
-                        excluidoEm: new Date(),
+                if (!administrador) {
+                    const e = new Error(
+                        'Permissão de administrador indisponível.'
+                    );
 
-                        excluidoPor: req.usuario._id,
+                    e.status = 403;
 
-                        atualizadoPor: req.usuario._id
-                    },
-
-                    $inc: {
-                        versao: 1
-                    }
-                },
-
-                {
-                    new: true,
-                    runValidators: true
+                    throw e;
                 }
-            );
+
+                excluido =
+                    await Relatorio.findOneAndUpdate(
+                        {
+                            ...filtro,
+                            versao
+                        },
+                        {
+                            $set: {
+                                excluidoEm: new Date(),
+
+                                excluidoPor: req.usuario._id,
+
+                                atualizadoPor: req.usuario._id
+                            },
+
+                            $inc: {
+                                versao: 1
+                            }
+                        },
+                        {
+                            new: true,
+                            runValidators: true,
+                            session
+                        }
+                    );
+
+                if (!excluido) {
+                    return;
+                }
+
+                await registrarRelatorio(
+                    req.usuario,
+                    excluido,
+                    'excluido',
+                    session
+                );
+            }
+        );
 
         if (!excluido) {
 

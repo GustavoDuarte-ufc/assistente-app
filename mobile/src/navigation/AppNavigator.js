@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 import {
@@ -65,10 +64,23 @@ import ContactsScreen
 import ContactFormScreen
   from '../screens/ContactFormScreen';
 
-import GuidanceScreen from '../screens/GuidanceScreen';
-import GuidanceCategoryScreen from '../screens/GuidanceCategoryScreen';
-import GuidanceDetailScreen from '../screens/GuidanceDetailScreen';
-import GuidanceFavoritesScreen from '../screens/GuidanceFavoritesScreen';
+import GuidanceScreen
+  from '../screens/GuidanceScreen';
+
+import GuidanceCategoryScreen
+  from '../screens/GuidanceCategoryScreen';
+
+import GuidanceDetailScreen
+  from '../screens/GuidanceDetailScreen';
+
+import GuidanceFavoritesScreen
+  from '../screens/GuidanceFavoritesScreen';
+
+import CareHistoryScreen
+  from '../screens/CareHistoryScreen';
+
+import CareHistoryDetailScreen
+  from '../screens/CareHistoryDetailScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -217,27 +229,51 @@ export default function AppNavigator() {
               />
 
               <Stack.Screen
+                name="CareHistory"
+                component={CareHistoryScreen}
+                options={{
+                  title: 'Histórico',
+                }}
+              />
+
+              <Stack.Screen
+                name="CareHistoryDetail"
+                component={CareHistoryDetailScreen}
+                options={{
+                  title: 'Acontecimento',
+                }}
+              />
+
+              <Stack.Screen
                 name="Guidance"
                 component={GuidanceScreen}
-                options={{ title: 'Orientações' }}
+                options={{
+                  title: 'Orientações',
+                }}
               />
 
               <Stack.Screen
                 name="GuidanceCategory"
                 component={GuidanceCategoryScreen}
-                options={{ title: 'Categoria' }}
+                options={{
+                  title: 'Categoria',
+                }}
               />
 
               <Stack.Screen
                 name="GuidanceDetail"
                 component={GuidanceDetailScreen}
-                options={{ title: 'Orientação' }}
+                options={{
+                  title: 'Orientação',
+                }}
               />
 
               <Stack.Screen
                 name="GuidanceFavorites"
                 component={GuidanceFavoritesScreen}
-                options={{ title: 'Favoritos' }}
+                options={{
+                  title: 'Favoritos',
+                }}
               />
 
               <Stack.Screen

@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 import {
@@ -22,8 +21,11 @@ import DashboardModules
 import CareProfileCard
   from '../components/CareProfileCard';
 
-export default function HomeScreen({ navigation }) {
+export default function HomeScreen({
+  navigation,
+}) {
   const { usuario } = useAuth();
+
   const { modoOffline } = useCare();
 
   return (
@@ -90,6 +92,10 @@ export default function HomeScreen({ navigation }) {
 
         onContatos={() =>
           navigation.navigate('Contacts')
+        }
+
+        onHistorico={() =>
+          navigation.navigate('CareHistory')
         }
 
         onOrientacoes={() =>

@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 import {
@@ -42,7 +41,7 @@ const modules = [
   {
     id: 'historico',
     title: 'Histórico',
-    description: 'Registros anteriores',
+    description: 'Acontecimentos do cuidado',
     icon: 'history',
   },
   {
@@ -57,6 +56,7 @@ export default function DashboardModules({
   onMedicamentos,
   onRelatorios,
   onContatos,
+  onHistorico,
   onOrientacoes,
   ocupado,
 }) {
@@ -64,6 +64,7 @@ export default function DashboardModules({
     medicamentos: onMedicamentos,
     relatorios: onRelatorios,
     contatos: onContatos,
+    historico: onHistorico,
     orientacoes: onOrientacoes,
   };
 
