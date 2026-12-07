@@ -33,7 +33,6 @@ import {
   consultarConflito,
   resolverConflitoComServidor,
   resolverConflitoComLocal,
-  importarAgendaAntiga
 } from '../services/sharedAgendaService';
 
 export default function SharedAgendaScreen() {
@@ -296,41 +295,6 @@ export default function SharedAgendaScreen() {
         botoes
       );
     });
-  }
-
-  function importarMedicamentos() {
-    if (!administrador || ocupado) return;
-
-    Alert.alert(
-      'Importar medicamentos',
-
-      'Deseja importar os medicamentos da agenda antiga ' +
-      'para este ambiente de cuidado? ' +
-      'Os registros originais serão preservados.',
-
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel'
-        },
-        {
-          text: 'Importar',
-
-          onPress: () => executar(async () => {
-            const resultado =
-              await importarAgendaAntiga(ctx);
-
-            Alert.alert(
-              'Importação concluída',
-
-              `Importados: ${resultado.importados}\n` +
-              `Já importados: ${resultado.ignorados}\n` +
-              `Inválidos: ${resultado.invalidos}`
-            );
-          }, true)
-        }
-      ]
-    );
   }
 
   const pendentes = medicamentos.filter(

@@ -18,7 +18,8 @@
       },
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM"
-      ]
+      ],
+      "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -29,7 +30,6 @@
       "expo-notifications",
       "expo-asset",
       "expo-audio"
-    ],
-    "softwareKeyboardLayoutMode": "resize"
+    ]
   }
 }

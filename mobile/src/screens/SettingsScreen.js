@@ -18,7 +18,6 @@ import { useCare } from '../contexts/CareContext';
 
 import {
   atualizarAgenda,
-  importarAgendaAntiga,
 } from '../services/sharedAgendaService';
 
 function Opcao({ titulo, icone, onPress, disabled, perigo }) {
@@ -105,40 +104,6 @@ export default function SettingsScreen({ navigation }) {
           : 'Não foi possível atualizar agora. Verifique sua conexão.'
       );
     });
-  }
-
-  function importar() {
-    if (!administrador || ocupado) return;
-
-    Alert.alert(
-      'Importar medicamentos',
-      'Confirme se os medicamentos antigos pertencem à pessoa assistida neste ambiente.',
-      [
-        {
-          text: 'Cancelar',
-          style: 'cancel',
-        },
-        {
-          text: 'Importar',
-          onPress: () => executar(async () => {
-            const resultado = await importarAgendaAntiga(ctx);
-
-            Alert.alert(
-              'Importação concluída',
-              `Importados: ${resultado.importados}\n` +
-              `Já importados: ${resultado.ignorados}\n` +
-              `Inválidos: ${resultado.invalidos}`
-            );
-
-            try {
-              await atualizarAgenda(ctx, sessao?.token);
-            } catch {
-              // Os registros permanecem disponíveis localmente.
-            }
-          }),
-        },
-      ]
-    );
   }
 
   function confirmarSaida() {
@@ -245,14 +210,6 @@ export default function SettingsScreen({ navigation }) {
           onPress={sincronizar}
         />
 
-        {administrador && (
-          <Opcao
-            titulo="Importar medicamentos"
-            icone="download-outline"
-            disabled={ocupado}
-            onPress={importar}
-          />
-        )}
       </View>
 
       <View style={styles.grupo}>
