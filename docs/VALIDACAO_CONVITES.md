@@ -1,5 +1,8 @@
 # Validação final de convites
 
+> Registro técnico histórico da entrega indicada. Pendências e resultados abaixo referem-se àquela entrega, não constituem auditoria do MVP atual.
+
+
 Base reportada: 602 testes mobile, 32 suítes e 15 testes manuais de aceitação/cancelamento aprovados.
 
 ## Integração isolada

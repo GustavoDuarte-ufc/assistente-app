@@ -1,5 +1,8 @@
 # Entrega 5.1 — API de medicamentos
 
+> Registro técnico histórico da entrega indicada. Pendências e resultados abaixo referem-se àquela entrega, não constituem auditoria do MVP atual.
+
+
 JWT obrigatório. GET permitido a ambos os papéis vinculados; POST/PATCH/DELETE apenas administrador. Escopo obtido do usuário autenticado, nunca do corpo.
 
 - GET /api/medicamentos: `{idosoId, medicamentos}` (snapshot completo, inclusive exclusões lógicas).

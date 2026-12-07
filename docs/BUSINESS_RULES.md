@@ -1,5 +1,8 @@
 # Regras de negócio
 
+> Base desta revisão (07/12/2026): documentação v8, formulários de contatos e relatórios disponíveis anteriormente e confirmação do responsável sobre o merge. O ZIP não contém código-fonte, manifests nem configuração de execução; detalhes não verificáveis estão sinalizados. Nenhum teste foi executado nesta revisão.
+
+
 ## 1. Objetivo
 
 Estabelecer as regras que orientam o funcionamento do Agenda App, garantindo consistência nas operações e nos relacionamentos entre cuidadores e pessoas idosas.
@@ -34,7 +37,7 @@ As regras estão organizadas por identificadores para facilitar sua associação
 |---|---|---|
 | RN008 | Cada ambiente de cuidado deverá estar associado a uma única pessoa idosa. | Implementação inicial |
 | RN009 | Um cuidador poderá estar vinculado a apenas uma pessoa idosa por vez. | Implementação inicial |
-| RN010 | Uma pessoa idosa poderá possuir múltiplos cuidadores. | Planejada |
+| RN010 | Uma pessoa idosa poderá possuir múltiplos cuidadores. | Implementação documentada |
 | RN011 | Cada ambiente deverá possuir um cuidador principal com papel de administrador. | Implementação inicial |
 | RN012 | O cuidador que cadastrar a pessoa idosa será definido como administrador do ambiente. | Implementada |
 | RN013 | Um cuidador já vinculado não poderá cadastrar outra pessoa idosa. | Implementada e validada |
@@ -54,10 +57,10 @@ As regras estão organizadas por identificadores para facilitar sua associação
 
 | ID | Regra | Status |
 |---|---|---|
-| RN020 | O administrador poderá convidar novos cuidadores. | Planejada |
-| RN021 | O administrador poderá remover cuidadores do ambiente. | Planejada |
-| RN022 | Um cuidador já vinculado não poderá aceitar outro vínculo simultâneo. | Planejada |
-| RN023 | A aceitação de um convite deverá validar sua autenticidade e disponibilidade. | Planejada |
+| RN020 | O administrador poderá convidar novos cuidadores. | Implementação documentada |
+| RN021 | O administrador poderá remover cuidadores do ambiente. | Implementação documentada |
+| RN022 | Um cuidador já vinculado não poderá aceitar outro vínculo simultâneo. | Implementação documentada |
+| RN023 | A aceitação de um convite deverá validar sua autenticidade e disponibilidade. | Implementação documentada |
 
 ### Decisões pendentes
 
@@ -65,7 +68,7 @@ As regras estão organizadas por identificadores para facilitar sua associação
 - Saída voluntária de um cuidador.
 - Encerramento de um ambiente de cuidado.
 - Permissões específicas de edição dos dados da pessoa idosa.
-- Prazo de validade e mecanismo definitivo de distribuição dos convites.
+- Distribuição dos convites; validade documentada de 24 horas.
 
 ## 7. Medicamentos
 
@@ -80,7 +83,7 @@ As regras estão organizadas por identificadores para facilitar sua associação
 | RN030 | A alteração de um horário deverá atualizar o lembrete correspondente. | Implementada |
 | RN031 | A exclusão de um agendamento deverá cancelar seu lembrete. | Implementada |
 | RN032 | O aplicativo deverá informar quando um lembrete não puder ser programado. | Implementada |
-| RN033 | Os cuidadores vinculados deverão compartilhar a agenda de medicamentos da pessoa idosa. | Planejada |
+| RN033 | Os cuidadores vinculados deverão compartilhar a agenda de medicamentos da pessoa idosa. | API e núcleo documentados; integração a confirmar |
 
 Os lembretes são recursos auxiliares e não garantem que um medicamento foi administrado.
 
@@ -90,33 +93,33 @@ A administração de medicamentos deverá respeitar as orientações dos profiss
 
 | ID | Regra | Status |
 |---|---|---|
-| RN034 | O ambiente deverá permitir o registro de relatórios de cuidados. | Planejada |
-| RN035 | O cuidador poderá registrar informações por áudio para auxiliar a elaboração de relatórios. | Planejada |
-| RN036 | A inteligência artificial poderá organizar as informações fornecidas pelo cuidador. | Planejada |
-| RN037 | O cuidador deverá revisar o relatório gerado antes de seu armazenamento definitivo. | Planejada |
-| RN038 | A inteligência artificial não deverá substituir avaliações, diagnósticos ou prescrições de profissionais de saúde. | Planejada |
+| RN034 | O ambiente deverá permitir o registro de relatórios de cuidados. | Formulário disponível |
+| RN035 | O cuidador poderá registrar informações por áudio para auxiliar a elaboração de relatórios. | Formulário disponível |
+| RN036 | A inteligência artificial poderá organizar as informações fornecidas pelo cuidador. | Integração prevista no formulário; serviço a confirmar |
+| RN037 | O cuidador deverá revisar o relatório gerado antes de seu armazenamento definitivo. | Revisão prevista no formulário |
+| RN038 | A inteligência artificial não deverá substituir avaliações, diagnósticos ou prescrições de profissionais de saúde. | Requisito permanente |
 
 ## 9. Contatos e endereços importantes
 
 | ID | Regra | Status |
 |---|---|---|
-| RN039 | O ambiente deverá permitir a centralização de contatos importantes. | Planejada |
-| RN040 | O ambiente deverá permitir o armazenamento de endereços relevantes para os cuidados. | Planejada |
+| RN039 | O ambiente deverá permitir a centralização de contatos importantes. | Formulário disponível |
+| RN040 | O ambiente deverá permitir o armazenamento de endereços relevantes para os cuidados. | Formulário disponível |
 
 ## 10. Histórico
 
 | ID | Regra | Status |
 |---|---|---|
-| RN041 | O sistema deverá permitir a consulta de registros anteriores de cuidados. | Planejada |
-| RN042 | Os registros deverão permanecer associados ao ambiente de cuidado correspondente. | Planejada |
+| RN041 | O sistema deverá permitir a consulta de registros anteriores de cuidados. | A confirmar |
+| RN042 | Os registros deverão permanecer associados ao ambiente de cuidado correspondente. | A confirmar |
 
 ## 11. Painel de orientações
 
 | ID | Regra | Status |
 |---|---|---|
-| RN043 | O aplicativo deverá disponibilizar conteúdos educativos relacionados aos cuidados. | Planejada |
-| RN044 | Os conteúdos poderão incluir vídeos e explicações. | Planejada |
-| RN045 | Os conteúdos deverão possuir caráter educativo e não substituir orientação profissional. | Planejada |
+| RN043 | O aplicativo deverá disponibilizar conteúdos educativos relacionados aos cuidados. | A confirmar |
+| RN044 | Os conteúdos poderão incluir vídeos e explicações. | A confirmar |
+| RN045 | Os conteúdos deverão possuir caráter educativo e não substituir orientação profissional. | Requisito permanente |
 
 ## 12. Segurança e privacidade
 
@@ -132,9 +135,9 @@ A administração de medicamentos deverá respeitar as orientações dos profiss
 | ID | Regra | Status |
 |---|---|---|
 | RN050 | Funcionalidades locais essenciais deverão permanecer disponíveis offline. | Implementação parcial |
-| RN051 | Operações compartilhadas pendentes deverão ser sincronizadas quando houver conexão. | Planejada |
-| RN052 | O sistema deverá indicar quando informações compartilhadas estiverem desatualizadas. | Planejada |
-| RN053 | Conflitos de sincronização deverão ser tratados sem sobrescrever silenciosamente informações críticas. | Planejada |
+| RN051 | Operações compartilhadas pendentes deverão ser sincronizadas quando houver conexão. | Núcleo documentado; integração a confirmar |
+| RN052 | O sistema deverá indicar quando informações compartilhadas estiverem desatualizadas. | A confirmar |
+| RN053 | Conflitos de sincronização deverão ser tratados sem sobrescrever silenciosamente informações críticas. | Núcleo documentado; integração a confirmar |
 
 ## 14. Manutenção das regras
 
