@@ -1,89 +1,216 @@
 require('dotenv').config();
 
 const express = require('express');
-const cors = require('cors');
 
 const conectarBanco = require('./config/database');
 
+// ==========================================
+// MIDDLEWARES
+// ==========================================
+
+const {
+    securityHeaders,
+    corsMiddleware,
+    apiLimiter,
+    noStore
+} = require('./middlewares/securityMiddleware');
+
+const {
+    notFound,
+    errorHandler
+} = require('./middlewares/errorMiddleware');
+
+// ==========================================
+// ROTAS
+// ==========================================
+
 const authRoutes = require('./routes/authRoutes');
+
 const conviteRoutes = require('./routes/conviteRoutes');
+
 const idosoRoutes = require('./routes/idosoRoutes');
+
 const cuidadorRoutes = require('./routes/cuidadorRoutes');
+
 const medicamentoRoutes = require('./routes/medicamentoRoutes');
+
 const relatorioRoutes = require('./routes/relatorioRoutes');
-const contatoEnderecoRoutes = require('./routes/contatoEnderecoRoutes');
-const orientacaoRoutes = require('./routes/orientacaoRoutes');
-const careHistoryRoutes = require('./routes/careHistoryRoutes');
+
+const contatoEnderecoRoutes = require(
+    './routes/contatoEnderecoRoutes'
+);
+
+const orientacaoRoutes = require(
+    './routes/orientacaoRoutes'
+);
+
+const careHistoryRoutes = require(
+    './routes/careHistoryRoutes'
+);
+
+// ==========================================
+// CONFIGURAÇÃO DO SERVIDOR
+// ==========================================
 
 const app = express();
 
 app.disable('x-powered-by');
 
-app.use(cors());
+// Não confiar em proxies desconhecidos.
+// A configuração será revisada na hospedagem.
 
-// Relatórios possuem um limite específico para JSON.
+app.set('trust proxy', false);
+
+// ==========================================
+// SEGURANÇA GLOBAL
+// ==========================================
+
+app.use(securityHeaders);
+
+app.use('/api', noStore);
+
+app.use(corsMiddleware);
+
+app.use('/api', apiLimiter);
+
+// ==========================================
+// RELATÓRIOS
+// ==========================================
+
+// Relatórios possuem um limite específico de JSON.
+// O upload de áudio continua sendo tratado pelo Multer.
+
 app.use(
+
     '/api/relatorios',
+
     express.json({
+
         limit: '1mb'
+
     }),
+
     relatorioRoutes
+
 );
 
-app.use(express.json());
+// ==========================================
+// CONFIGURAÇÃO DO JSON
+// ==========================================
 
-// Autenticação
 app.use(
+
+    express.json({
+
+        limit: '100kb'
+
+    })
+
+);
+
+// ==========================================
+// AUTENTICAÇÃO
+// ==========================================
+
+app.use(
+
     '/api/auth',
+
     authRoutes
+
 );
 
-// Ambiente de cuidado
+// ==========================================
+// AMBIENTE DE CUIDADO
+// ==========================================
+
 app.use(
+
     '/api/idosos',
+
     idosoRoutes
+
 );
 
-// Convites
+// ==========================================
+// CONVITES
+// ==========================================
+
 app.use(
+
     '/api/convites',
+
     conviteRoutes
+
 );
 
-// Equipe de cuidadores
+// ==========================================
+// EQUIPE DE CUIDADORES
+// ==========================================
+
 app.use(
+
     '/api/cuidadores',
+
     cuidadorRoutes
+
 );
 
-// Agenda de medicamentos
+// ==========================================
+// AGENDA DE MEDICAMENTOS
+// ==========================================
+
 app.use(
+
     '/api/medicamentos',
+
     medicamentoRoutes
+
 );
 
-// Contatos e endereços
+// ==========================================
+// CONTATOS E ENDEREÇOS
+// ==========================================
+
 app.use(
+
     '/api/contatos-enderecos',
+
     contatoEnderecoRoutes
+
 );
 
-// Central de orientações
+// ==========================================
+// CENTRAL DE ORIENTAÇÕES
+// ==========================================
+
 app.use(
+
     '/api/orientacoes',
+
     orientacaoRoutes
+
 );
 
-// Histórico de cuidados
+// ==========================================
+// HISTÓRICO DE CUIDADOS
+// ==========================================
+
 app.use(
+
     '/api/historico',
+
     careHistoryRoutes
+
 );
 
-// Verificação de disponibilidade da API
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
 app.get('/api/health', (req, res) => {
 
-    res.status(200).json({
+    return res.status(200).json({
 
         status: 'ok',
 
@@ -92,16 +219,38 @@ app.get('/api/health', (req, res) => {
         ...(process.env.NODE_ENV === 'test'
 
             ? {
+
                 ambiente: 'agenda_app_test'
+
             }
 
             : {})
+
     });
+
 });
 
+// ==========================================
+// TRATAMENTO DE ERROS
+// ==========================================
+
+app.use(notFound);
+
+app.use(errorHandler);
+
+// ==========================================
+// CONFIGURAÇÃO DA PORTA
+// ==========================================
+
 const PORT = process.env.NODE_ENV === 'test'
+
     ? 3001
+
     : (process.env.PORT || 3000);
+
+// ==========================================
+// INICIALIZAÇÃO
+// ==========================================
 
 async function iniciarServidor() {
 
@@ -110,13 +259,16 @@ async function iniciarServidor() {
         if (!process.env.JWT_SECRET) {
 
             throw new Error(
+
                 'JWT_SECRET não configurado'
+
             );
+
         }
 
         await conectarBanco();
 
-        // Inicialização dos modelos e índices
+        // Inicialização dos modelos e índices.
 
         await require('./models/Convite').init();
 
@@ -128,7 +280,7 @@ async function iniciarServidor() {
 
         await require('./models/ContatoEndereco').init();
 
-        // Central de orientações
+        // Central de orientações.
 
         await require('./models/OrientacaoCategoria').init();
 
@@ -138,37 +290,68 @@ async function iniciarServidor() {
 
         await require('./models/OrientacaoProgresso').init();
 
-        // Histórico de cuidados
+        // Histórico de cuidados.
 
         await require('./models/CareHistory').init();
 
-        // Inicialização do servidor
+        // Inicialização do servidor.
 
-        app.listen(
+        const servidor = app.listen(
 
             PORT,
 
             process.env.NODE_ENV === 'test'
+
                 ? '127.0.0.1'
+
                 : '0.0.0.0',
 
             () => {
 
                 console.log(
+
                     `Servidor rodando na porta ${PORT}`
+
                 );
+
+                console.log(
+
+                    'Middlewares de segurança ativos.'
+
+                );
+
             }
+
         );
+
+        servidor.on('error', erro => {
+
+            console.error(
+
+                'Falha no servidor HTTP:',
+
+                erro.code || erro.name
+
+            );
+
+            process.exit(1);
+
+        });
 
     } catch (erro) {
 
         console.error(
+
             'Falha ao iniciar:',
+
             erro.name
+
         );
 
         process.exit(1);
+
     }
+
 }
 
 iniciarServidor();

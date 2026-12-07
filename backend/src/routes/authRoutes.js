@@ -1,14 +1,39 @@
 const express = require('express');
 
 const {
-  cadastrar,
-  login
+    cadastrar,
+    login
 } = require('../controllers/authController');
+
+const {
+    loginLimiter,
+    registerLimiter
+} = require('../middlewares/securityMiddleware');
 
 const router = express.Router();
 
-router.post('/register', cadastrar);
+// Cadastro de usuários.
 
-router.post('/login', login);
+router.post(
+
+    '/register',
+
+    registerLimiter,
+
+    cadastrar
+
+);
+
+// Autenticação de usuários.
+
+router.post(
+
+    '/login',
+
+    loginLimiter,
+
+    login
+
+);
 
 module.exports = router;
