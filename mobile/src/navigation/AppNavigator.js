@@ -65,6 +65,11 @@ import ContactsScreen
 import ContactFormScreen
   from '../screens/ContactFormScreen';
 
+import GuidanceScreen from '../screens/GuidanceScreen';
+import GuidanceCategoryScreen from '../screens/GuidanceCategoryScreen';
+import GuidanceDetailScreen from '../screens/GuidanceDetailScreen';
+import GuidanceFavoritesScreen from '../screens/GuidanceFavoritesScreen';
+
 const Stack = createNativeStackNavigator();
 
 function LoadingScreen() {
@@ -209,6 +214,30 @@ export default function AppNavigator() {
                 options={{
                   title: 'Contatos e endereços',
                 }}
+              />
+
+              <Stack.Screen
+                name="Guidance"
+                component={GuidanceScreen}
+                options={{ title: 'Orientações' }}
+              />
+
+              <Stack.Screen
+                name="GuidanceCategory"
+                component={GuidanceCategoryScreen}
+                options={{ title: 'Categoria' }}
+              />
+
+              <Stack.Screen
+                name="GuidanceDetail"
+                component={GuidanceDetailScreen}
+                options={{ title: 'Orientação' }}
+              />
+
+              <Stack.Screen
+                name="GuidanceFavorites"
+                component={GuidanceFavoritesScreen}
+                options={{ title: 'Favoritos' }}
               />
 
               <Stack.Screen

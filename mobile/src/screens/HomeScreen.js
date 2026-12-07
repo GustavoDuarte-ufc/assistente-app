@@ -91,6 +91,10 @@ export default function HomeScreen({ navigation }) {
         onContatos={() =>
           navigation.navigate('Contacts')
         }
+
+        onOrientacoes={() =>
+          navigation.navigate('Guidance')
+        }
       />
 
       <View style={styles.rodape}>

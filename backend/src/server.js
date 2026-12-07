@@ -1,25 +1,42 @@
-
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
 
-const conectarBanco = require('./config/database');
+const conectarBanco = require(
+    './config/database'
+);
 
-const authRoutes = require('./routes/authRoutes');
+const authRoutes = require(
+    './routes/authRoutes'
+);
 
-const conviteRoutes = require('./routes/conviteRoutes');
+const conviteRoutes = require(
+    './routes/conviteRoutes'
+);
 
-const idosoRoutes = require('./routes/idosoRoutes');
+const idosoRoutes = require(
+    './routes/idosoRoutes'
+);
 
-const cuidadorRoutes = require('./routes/cuidadorRoutes');
+const cuidadorRoutes = require(
+    './routes/cuidadorRoutes'
+);
 
-const medicamentoRoutes = require('./routes/medicamentoRoutes');
+const medicamentoRoutes = require(
+    './routes/medicamentoRoutes'
+);
 
-const relatorioRoutes = require('./routes/relatorioRoutes');
+const relatorioRoutes = require(
+    './routes/relatorioRoutes'
+);
 
 const contatoEnderecoRoutes = require(
     './routes/contatoEnderecoRoutes'
+);
+
+const orientacaoRoutes = require(
+    './routes/orientacaoRoutes'
 );
 
 const app = express();
@@ -28,8 +45,6 @@ app.disable('x-powered-by');
 
 app.use(cors());
 
-// Relatórios podem conter textos extensos
-// e diversas observações.
 app.use(
     '/api/relatorios',
     express.json({ limit: '1mb' }),
@@ -68,6 +83,11 @@ app.use(
     contatoEnderecoRoutes
 );
 
+app.use(
+    '/api/orientacoes',
+    orientacaoRoutes
+);
+
 app.get('/api/health', (req, res) => {
 
     res.status(200).json({
@@ -93,15 +113,13 @@ async function iniciarServidor() {
     try {
 
         if (!process.env.JWT_SECRET) {
+
             throw new Error(
                 'JWT_SECRET não configurado'
             );
         }
 
         await conectarBanco();
-
-        // Garante a inicialização dos índices
-        // antes de aceitar requisições.
 
         await require('./models/Convite').init();
 
@@ -112,6 +130,22 @@ async function iniciarServidor() {
         await require('./models/Relatorio').init();
 
         await require('./models/ContatoEndereco').init();
+
+        await require(
+            './models/OrientacaoCategoria'
+        ).init();
+
+        await require(
+            './models/OrientacaoFonte'
+        ).init();
+
+        await require(
+            './models/OrientacaoConteudo'
+        ).init();
+
+        await require(
+            './models/OrientacaoProgresso'
+        ).init();
 
         app.listen(
 
@@ -128,7 +162,6 @@ async function iniciarServidor() {
                 );
 
             }
-
         );
 
     } catch (erro) {
@@ -139,7 +172,6 @@ async function iniciarServidor() {
         );
 
         process.exit(1);
-
     }
 }
 
