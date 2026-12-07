@@ -57,12 +57,14 @@ export default function DashboardModules({
   onMedicamentos,
   onRelatorios,
   onContatos,
+  onOrientacoes,
   ocupado,
 }) {
   const acoes = {
     medicamentos: onMedicamentos,
     relatorios: onRelatorios,
     contatos: onContatos,
+    orientacoes: onOrientacoes,
   };
 
   return (
