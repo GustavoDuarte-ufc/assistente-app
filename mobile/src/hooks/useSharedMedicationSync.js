@@ -52,12 +52,6 @@ export function useSharedMedicationSync(
       ativo && sessaoAtiva();
 
     async function executar() {
-        console.log('[SYNC AUTOMÁTICO]', {
-        papel,
-        ativo,
-        ocupado,
-        sessaoAtiva: sessaoAtiva(),
-        });
       if (!continua() || ocupado) {
         return;
       }

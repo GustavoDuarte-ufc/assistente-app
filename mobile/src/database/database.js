@@ -87,11 +87,11 @@ export async function inicializarBanco() {
 
     `);
 
-    console.log('Migração do SQLite realizada.');
+    
 
   }
 
 
-  console.log('Banco SQLite inicializado com sucesso!');
+  
 
 }

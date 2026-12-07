@@ -9,14 +9,13 @@ import {
   View,
   Text,
   TextInput,
-  ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Alert,
   StyleSheet,
 } from 'react-native';
+
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import {
   usePreventRemove,
@@ -425,17 +424,16 @@ export default function ContactFormScreen({
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={
-        Platform.OS === 'ios'
-          ? 'padding'
-          : undefined
-      }
-    >
-      <ScrollView
+    <View style={styles.container}>
+      <KeyboardAwareScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={styles.conteudo}
         keyboardShouldPersistTaps="handled"
+        enableOnAndroid={true}
+        enableAutomaticScroll={true}
+        extraHeight={120}
+        extraScrollHeight={30}
+        keyboardDismissMode="none"
       >
         <Text style={styles.titulo}>
           {id
@@ -658,8 +656,8 @@ export default function ContactFormScreen({
             Cancelar
           </Text>
         </TouchableOpacity>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 

@@ -10,12 +10,13 @@ import {
   View,
   Text,
   TextInput,
-  ScrollView,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
   StyleSheet,
 } from 'react-native';
+
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import {
   AudioModule,
@@ -810,10 +811,16 @@ export default function ReportFormScreen({
   }
 
   return (
-    <ScrollView
-      style={styles.container}
+    <View style={styles.container}>
+    <KeyboardAwareScrollView
+      style={{ flex: 1 }}
       contentContainerStyle={styles.conteudo}
       keyboardShouldPersistTaps="handled"
+      enableOnAndroid={true}
+        enableAutomaticScroll={true}
+        extraHeight={120}
+        extraScrollHeight={30}
+        keyboardDismissMode="none"
     >
       <Text style={styles.titulo}>
         {somenteLeitura
@@ -1279,7 +1286,8 @@ export default function ReportFormScreen({
           </Text>
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
+    </View>
   );
 }
 

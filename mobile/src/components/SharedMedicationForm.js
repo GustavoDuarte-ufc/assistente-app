@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+import { formatarHorario } from '../utils/horarioUtils';
+
 import {
   Modal,
   View,
@@ -99,8 +101,11 @@ export default function SharedMedicationForm({
               style={styles.input}
               value={horario}
               editable={!ocupado}
-              onChangeText={setHorario}
-              placeholder="08:00"
+              onChangeText={valor =>
+                setHorario(formatarHorario(valor))
+              }
+              placeholder="HH:MM"
+              keyboardType="number-pad"
               maxLength={5}
             />
 
