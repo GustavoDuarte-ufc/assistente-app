@@ -29,7 +29,8 @@
       "expo-sqlite",
       "expo-notifications",
       "expo-asset",
-      "expo-audio"
+      "expo-audio",
+      "expo-font"
     ]
   }
 }
