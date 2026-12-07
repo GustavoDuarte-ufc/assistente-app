@@ -4,7 +4,13 @@ Todas as alterações relevantes do projeto serão documentadas neste arquivo.
 
 O formato é baseado no Keep a Changelog e o projeto adotará o versionamento semântico.
 
-## [Unreleased]
+## [Unreleased] — preparação do MVP
+
+- Atualização documental e guia de hospedagem.
+- Ajustes de teclado nos formulários de contatos e relatórios; merge em develop confirmado pelo responsável.
+- Revisão final de testes adiada; nenhuma nova execução registrada.
+
+## Histórico de entregas anteriores (sem tag confirmada)
 
 ### Added
 

@@ -102,3 +102,7 @@ Todo Pull Request deve apresentar:
 ## Critérios de conclusão
 
 Uma funcionalidade será considerada concluída quando estiver implementada, testada, documentada e revisada, sem problemas críticos conhecidos.
+
+## Exceção de escopo do MVP
+
+A hospedagem piloto foi priorizada pelo responsável antes da rodada final de testes. Registrar testes não executados no PR; não declarar aprovação inexistente. Para documentação, usar `docs/mvp-documentation` a partir de develop.

@@ -1,5 +1,8 @@
 # Arquitetura do sistema
 
+> Base desta revisão (07/12/2026): documentação v8, formulários de contatos e relatórios disponíveis anteriormente e confirmação do responsável sobre o merge. O ZIP não contém código-fonte, manifests nem configuração de execução; detalhes não verificáveis estão sinalizados. Nenhum teste foi executado nesta revisão.
+
+
 ## 1. Visão geral
 
 O Agenda App é um sistema mobile de gestão colaborativa de cuidados de pessoas idosas.
@@ -221,83 +224,23 @@ A renovação automática de tokens ainda não foi implementada.
 
 ## 9. Estratégia offline-first
 
-As funcionalidades locais de medicamentos utilizam SQLite e notificações agendadas no dispositivo.
+Sessão e contexto locais, agenda individual, lembretes e rascunhos de relatórios. O núcleo compartilhado está descrito nos documentos específicos; montagem final e cobertura não verificadas.
 
-### Funcionalidades disponíveis offline
+## Estado do MVP
 
-- Consulta de medicamentos armazenados localmente.
-- Cadastro de medicamentos.
-- Edição de medicamentos.
-- Exclusão de medicamentos.
-- Lembretes locais previamente configurados.
-- Recuperação da sessão armazenada no dispositivo.
+| Módulo | Situação documentada |
+|---|---|
+| Medicamentos | Agenda individual offline; API compartilhada e núcleo de sincronização documentados; integração final a confirmar no código. |
+| Contatos e endereços | Formulários de cadastro e edição disponíveis; compartilhamento previsto pelo fluxo. |
+| Relatórios | Registro por texto ou áudio, revisão e rascunhos locais; publicação remota e processamento previstos nos serviços do formulário. |
+| Histórico | Módulo previsto no escopo; implementação atual não verificável com os arquivos fornecidos. |
+| Orientações | Módulo previsto no escopo; conteúdo e implementação atuais não verificáveis. |
 
-### Funcionalidades dependentes de internet
+O responsável pelo projeto considera o MVP funcionalmente suficiente e decidiu avançar para hospedagem. A integração de `feature/ui-polish` em `develop` foi confirmada pelo responsável. A revisão final de testes foi adiada; isso não equivale a certificação de segurança ou prontidão para produção.
 
-- Cadastro de usuários.
-- Autenticação inicial.
-- Cadastro remoto da pessoa idosa.
-- Consulta dos dados remotos da pessoa idosa.
+## 10. Segurança e operação
 
-### Funcionalidades planejadas
-
-- Sincronização de dados entre cuidadores.
-- Armazenamento local de operações pendentes.
-- Identificação de conflitos de sincronização.
-- Atualização dos dados compartilhados.
-- Indicação de informações desatualizadas.
-
-A sincronização deverá considerar situações em que múltiplos cuidadores realizam operações simultaneamente ou permanecem desconectados.
-
-## 10. Segurança e privacidade
-
-Medidas implementadas:
-
-- Hash de senhas com bcryptjs.
-- Autenticação utilizando JWT.
-- Armazenamento da sessão com Secure Store.
-- Validação dos dados recebidos.
-- Consultas parametrizadas no SQLite.
-- Separação dos medicamentos locais por usuário.
-- Utilização de variáveis de ambiente.
-
-Medidas planejadas:
-
-- Renovação segura de tokens.
-- Controle completo de permissões.
-- Auditoria de operações.
-- Comunicação HTTPS em produção.
-- Proteção adicional dos dados locais.
-- Revogação de acessos.
-- Adequação aos requisitos aplicáveis da LGPD.
-
-## 11. Testes
-
-O projeto utiliza Jest e React Native Testing Library para testes automatizados do mobile.
-
-Os testes abrangem componentes, telas, serviços, repositórios, validações, autenticação e navegação.
-
-A última execução relatada durante o desenvolvimento individual registrou 18 suítes e 205 testes aprovados.
-
-Os testes da estrutura colaborativa ainda estão em andamento.
-
-## 12. Limitações atuais
-
-- A agenda de medicamentos ainda é individual.
-- O sistema de convites ainda não foi implementado.
-- Não existe sincronização compartilhada.
-- A renovação automática de tokens está pendente.
-- O banco SQLite ainda não possui criptografia adicional implementada.
-- A entrega de notificações depende das configurações e restrições do sistema operacional.
-- A distribuição do aplicativo em produção ainda não foi realizada.
-
-## 13. Evolução arquitetural
-
-A arquitetura será expandida progressivamente conforme a implementação dos módulos de medicamentos compartilhados, relatórios, contatos e endereços, histórico e orientações.
-
-A integração de inteligência artificial será destinada à organização de relatórios, com revisão obrigatória do cuidador antes do armazenamento.
-
-Este documento deverá ser atualizado sempre que houver mudanças relevantes na arquitetura.
+HTTPS, segregação de ambientes, autorização no servidor, proteção de segredos e revisão de dados sensíveis são requisitos para hospedagem. Consulte [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Gerenciamento da equipe de cuidado
 
