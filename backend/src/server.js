@@ -40,10 +40,13 @@ const orientacaoRoutes = require(
     './routes/orientacaoRoutes'
 );
 
+<<<<<<< HEAD
 const careHistoryRoutes = require(
     './routes/careHistoryRoutes'
 );
 
+=======
+>>>>>>> origin/develop
 const app = express();
 
 app.disable('x-powered-by');
@@ -106,6 +109,7 @@ app.use(
 );
 
 app.use(
+<<<<<<< HEAD
 
     '/api/orientacoes',
 
@@ -119,6 +123,12 @@ app.use(
     careHistoryRoutes
 );
 
+=======
+    '/api/orientacoes',
+    orientacaoRoutes
+);
+
+>>>>>>> origin/develop
 app.get('/api/health', (req, res) => {
 
     res.status(200).json({
@@ -156,6 +166,7 @@ async function iniciarServidor() {
 
         await conectarBanco();
 
+<<<<<<< HEAD
         await require(
             './models/Convite'
         ).init();
@@ -163,6 +174,9 @@ async function iniciarServidor() {
         await require(
             './models/User'
         ).init();
+=======
+        await require('./models/Convite').init();
+>>>>>>> origin/develop
 
         await require(
             './models/Medicamento'
@@ -194,6 +208,22 @@ async function iniciarServidor() {
 
         await require(
             './models/CareHistory'
+        ).init();
+
+        await require(
+            './models/OrientacaoCategoria'
+        ).init();
+
+        await require(
+            './models/OrientacaoFonte'
+        ).init();
+
+        await require(
+            './models/OrientacaoConteudo'
+        ).init();
+
+        await require(
+            './models/OrientacaoProgresso'
         ).init();
 
         app.listen(
