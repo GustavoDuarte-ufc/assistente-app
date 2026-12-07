@@ -1,25 +1,47 @@
-
 require('dotenv').config();
 
 const express = require('express');
+
 const cors = require('cors');
 
-const conectarBanco = require('./config/database');
+const conectarBanco = require(
+    './config/database'
+);
 
-const authRoutes = require('./routes/authRoutes');
+const authRoutes = require(
+    './routes/authRoutes'
+);
 
-const conviteRoutes = require('./routes/conviteRoutes');
+const conviteRoutes = require(
+    './routes/conviteRoutes'
+);
 
-const idosoRoutes = require('./routes/idosoRoutes');
+const idosoRoutes = require(
+    './routes/idosoRoutes'
+);
 
-const cuidadorRoutes = require('./routes/cuidadorRoutes');
+const cuidadorRoutes = require(
+    './routes/cuidadorRoutes'
+);
 
-const medicamentoRoutes = require('./routes/medicamentoRoutes');
+const medicamentoRoutes = require(
+    './routes/medicamentoRoutes'
+);
 
-const relatorioRoutes = require('./routes/relatorioRoutes');
+const relatorioRoutes = require(
+    './routes/relatorioRoutes'
+);
 
 const contatoEnderecoRoutes = require(
     './routes/contatoEnderecoRoutes'
+);
+
+const orientacaoRoutes = require(
+    './routes/orientacaoRoutes'
+);
+
+const careHistoryRoutes = require(
+    './routes/careHistoryRoutes'
 );
 
 const app = express();
@@ -28,44 +50,73 @@ app.disable('x-powered-by');
 
 app.use(cors());
 
-// Relatórios podem conter textos extensos
-// e diversas observações.
 app.use(
+
     '/api/relatorios',
-    express.json({ limit: '1mb' }),
+
+    express.json({
+        limit: '1mb'
+    }),
+
     relatorioRoutes
 );
 
 app.use(express.json());
 
 app.use(
+
     '/api/auth',
+
     authRoutes
 );
 
 app.use(
+
     '/api/idosos',
+
     idosoRoutes
 );
 
 app.use(
+
     '/api/convites',
+
     conviteRoutes
 );
 
 app.use(
+
     '/api/cuidadores',
+
     cuidadorRoutes
 );
 
 app.use(
+
     '/api/medicamentos',
+
     medicamentoRoutes
 );
 
 app.use(
+
     '/api/contatos-enderecos',
+
     contatoEnderecoRoutes
+);
+
+app.use(
+
+    '/api/orientacoes',
+
+    orientacaoRoutes
+);
+
+app.use(
+
+    '/api/historico',
+
+    careHistoryRoutes
 );
 
 app.get('/api/health', (req, res) => {
@@ -77,15 +128,19 @@ app.get('/api/health', (req, res) => {
         mensagem: 'API funcionando!',
 
         ...(process.env.NODE_ENV === 'test'
-            ? { ambiente: 'agenda_app_test' }
+
+            ? {
+                ambiente: 'agenda_app_test'
+            }
+
             : {})
-
     });
-
 });
 
 const PORT = process.env.NODE_ENV === 'test'
+
     ? 3001
+
     : (process.env.PORT || 3000);
 
 async function iniciarServidor() {
@@ -93,6 +148,7 @@ async function iniciarServidor() {
     try {
 
         if (!process.env.JWT_SECRET) {
+
             throw new Error(
                 'JWT_SECRET não configurado'
             );
@@ -100,25 +156,54 @@ async function iniciarServidor() {
 
         await conectarBanco();
 
-        // Garante a inicialização dos índices
-        // antes de aceitar requisições.
+        await require(
+            './models/Convite'
+        ).init();
 
-        await require('./models/Convite').init();
+        await require(
+            './models/User'
+        ).init();
 
-        await require('./models/User').init();
+        await require(
+            './models/Medicamento'
+        ).init();
 
-        await require('./models/Medicamento').init();
+        await require(
+            './models/Relatorio'
+        ).init();
 
-        await require('./models/Relatorio').init();
+        await require(
+            './models/ContatoEndereco'
+        ).init();
 
-        await require('./models/ContatoEndereco').init();
+        await require(
+            './models/OrientacaoCategoria'
+        ).init();
+
+        await require(
+            './models/OrientacaoFonte'
+        ).init();
+
+        await require(
+            './models/OrientacaoConteudo'
+        ).init();
+
+        await require(
+            './models/OrientacaoProgresso'
+        ).init();
+
+        await require(
+            './models/CareHistory'
+        ).init();
 
         app.listen(
 
             PORT,
 
             process.env.NODE_ENV === 'test'
+
                 ? '127.0.0.1'
+
                 : '0.0.0.0',
 
             () => {
@@ -126,20 +211,19 @@ async function iniciarServidor() {
                 console.log(
                     `Servidor rodando na porta ${PORT}`
                 );
-
             }
-
         );
 
     } catch (erro) {
 
         console.error(
+
             'Falha ao iniciar:',
+
             erro.name
         );
 
         process.exit(1);
-
     }
 }
 
