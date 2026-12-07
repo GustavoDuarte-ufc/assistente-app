@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const ContatoEndereco = require(
@@ -6,6 +5,11 @@ const ContatoEndereco = require(
 );
 
 const Idoso = require('../models/Idoso');
+const User = require('../models/User');
+
+const {
+    registrarContatoEndereco
+} = require('../services/careHistoryIntegration');
 
 const {
     validarRegistro,
@@ -33,12 +37,33 @@ function publico(registro) {
     };
 }
 
+async function verificarAdministrador(
+    usuario,
+    idosoId,
+    session
+) {
+    const administrador = await User.exists({
+        _id: usuario._id,
+        idosoId,
+        papel: 'administrador'
+    }).session(session);
+
+    if (!administrador) {
+        const erro = new Error(
+            'Permissão de administrador indisponível.'
+        );
+
+        erro.status = 403;
+
+        throw erro;
+    }
+}
+
 function proteger(funcao, somenteAdmin = false) {
 
     return async function (req, res) {
 
         try {
-
             const usuario = req.usuario;
 
             if (
@@ -99,10 +124,10 @@ function proteger(funcao, somenteAdmin = false) {
 
         } catch (erro) {
 
-            if (erro.status === 400) {
+            if ([400, 403, 409].includes(erro.status)) {
                 return responderErro(
                     res,
-                    400,
+                    erro.status,
                     erro.message
                 );
             }
@@ -137,22 +162,43 @@ const cadastrar = proteger(
 
         const dados = validarRegistro(req.body);
 
-        const registro = await ContatoEndereco.create({
+        let registro;
 
-            ...dados,
+        await mongoose.connection.transaction(
+            async session => {
 
-            idosoId,
+                await verificarAdministrador(
+                    req.usuario,
+                    idosoId,
+                    session
+                );
 
-            criadoPor: req.usuario._id,
+                registro = new ContatoEndereco({
+                    ...dados,
 
-            atualizadoPor: req.usuario._id
+                    idosoId,
 
-        });
+                    criadoPor: req.usuario._id,
+
+                    atualizadoPor: req.usuario._id
+                });
+
+                await registro.save({
+                    session
+                });
+
+                await registrarContatoEndereco(
+                    req.usuario,
+                    registro,
+                    'criado',
+                    session
+                );
+            }
+        );
 
         return res.status(201).json({
             registro: publico(registro)
         });
-
     },
 
     true
@@ -202,15 +248,12 @@ const listar = proteger(
             });
 
         return res.status(200).json({
-
             idosoId: String(idosoId),
 
             total: registros.length,
 
             registros: registros.map(publico)
-
         });
-
     }
 );
 
@@ -221,13 +264,11 @@ const buscarPorId = proteger(
     async (req, res, idosoId) => {
 
         const registro = await ContatoEndereco.findOne({
-
             _id: req.params.id,
 
             idosoId,
 
             excluidoEm: null
-
         });
 
         if (!registro) {
@@ -241,7 +282,6 @@ const buscarPorId = proteger(
         return res.status(200).json({
             registro: publico(registro)
         });
-
     }
 );
 
@@ -256,13 +296,11 @@ const editar = proteger(
         );
 
         const atual = await ContatoEndereco.findOne({
-
             _id: req.params.id,
 
             idosoId,
 
             excluidoEm: null
-
         });
 
         if (!atual) {
@@ -293,13 +331,11 @@ const editar = proteger(
         }
 
         const dados = validarRegistro({
-
             ...atual.toObject(),
 
             ...req.body,
 
             tipo: atual.tipo
-
         });
 
         const {
@@ -307,35 +343,60 @@ const editar = proteger(
             ...alteracoes
         } = dados;
 
-        const registro = await ContatoEndereco
-            .findOneAndUpdate({
+        let registro = null;
 
-                _id: req.params.id,
+        await mongoose.connection.transaction(
+            async session => {
 
-                idosoId,
+                await verificarAdministrador(
+                    req.usuario,
+                    idosoId,
+                    session
+                );
 
-                excluidoEm: null,
+                registro = await ContatoEndereco
+                    .findOneAndUpdate(
+                        {
+                            _id: req.params.id,
 
-                versao
+                            idosoId,
 
-            }, {
+                            excluidoEm: null,
 
-                $set: {
-                    ...alteracoes,
-                    atualizadoPor: req.usuario._id
-                },
+                            versao
+                        },
+                        {
+                            $set: {
+                                ...alteracoes,
 
-                $inc: {
-                    versao: 1
+                                atualizadoPor: req.usuario._id
+                            },
+
+                            $inc: {
+                                versao: 1
+                            }
+                        },
+                        {
+                            new: true,
+
+                            runValidators: false,
+
+                            session
+                        }
+                    );
+
+                if (!registro) {
+                    return;
                 }
 
-            }, {
-
-                new: true,
-
-                runValidators: false
-
-            });
+                await registrarContatoEndereco(
+                    req.usuario,
+                    registro,
+                    'atualizado',
+                    session
+                );
+            }
+        );
 
         if (!registro) {
             return responderErro(
@@ -348,7 +409,6 @@ const editar = proteger(
         return res.status(200).json({
             registro: publico(registro)
         });
-
     },
 
     true
@@ -364,49 +424,69 @@ const excluir = proteger(
             req.body?.versao
         );
 
-        const registro = await ContatoEndereco
-            .findOneAndUpdate({
+        let registro = null;
 
-                _id: req.params.id,
+        await mongoose.connection.transaction(
+            async session => {
 
-                idosoId,
+                await verificarAdministrador(
+                    req.usuario,
+                    idosoId,
+                    session
+                );
 
-                excluidoEm: null,
+                registro = await ContatoEndereco
+                    .findOneAndUpdate(
+                        {
+                            _id: req.params.id,
 
-                versao
+                            idosoId,
 
-            }, {
+                            excluidoEm: null,
 
-                $set: {
+                            versao
+                        },
+                        {
+                            $set: {
+                                excluidoEm: new Date(),
 
-                    excluidoEm: new Date(),
+                                excluidoPor: req.usuario._id,
 
-                    excluidoPor: req.usuario._id,
+                                atualizadoPor: req.usuario._id
+                            },
 
-                    atualizadoPor: req.usuario._id
+                            $inc: {
+                                versao: 1
+                            }
+                        },
+                        {
+                            new: true,
 
-                },
+                            session
+                        }
+                    );
 
-                $inc: {
-                    versao: 1
+                if (!registro) {
+                    return;
                 }
 
-            }, {
-
-                new: true
-
-            });
+                await registrarContatoEndereco(
+                    req.usuario,
+                    registro,
+                    'excluido',
+                    session
+                );
+            }
+        );
 
         if (!registro) {
 
             const existe = await ContatoEndereco.exists({
-
                 _id: req.params.id,
 
                 idosoId,
 
                 excluidoEm: null
-
             });
 
             if (!existe) {
@@ -425,13 +505,10 @@ const excluir = proteger(
         }
 
         return res.status(200).json({
-
             mensagem: 'Registro excluído com sucesso.',
 
             registro: publico(registro)
-
         });
-
     },
 
     true
@@ -453,7 +530,6 @@ const sincronizar = proteger(
             });
 
         return res.status(200).json({
-
             idosoId: String(idosoId),
 
             sincronizadoEm: new Date().toISOString(),
@@ -461,24 +537,15 @@ const sincronizar = proteger(
             total: registros.length,
 
             registros: registros.map(publico)
-
         });
-
     }
 );
 
 module.exports = {
-
     cadastrar,
-
     listar,
-
     buscarPorId,
-
     editar,
-
     excluir,
-
     sincronizar
-
 };

@@ -5,6 +5,10 @@ const Convite = require('../models/Convite');
 const User = require('../models/User');
 const Idoso = require('../models/Idoso');
 
+const {
+    registrarVinculacao
+} = require('../services/careHistoryIntegration');
+
 function gerarHash(codigo) {
     return crypto
         .createHash('sha256')
@@ -14,16 +18,19 @@ function gerarHash(codigo) {
 
 function erroNegocio(status, mensagem) {
     const erro = new Error(mensagem);
+
     erro.status = status;
+
     return erro;
 }
-
 
 // CRIAR CONVITE
 
 async function criarConvite(req, res) {
+
     try {
         const usuario = req.usuario;
+
         const { email } = req.body || {};
 
         if (
@@ -45,9 +52,13 @@ async function criarConvite(req, res) {
             });
         }
 
-        const emailNormalizado = email.trim().toLowerCase();
+        const emailNormalizado =
+            email.trim().toLowerCase();
 
-        if (emailNormalizado === usuario.email.toLowerCase()) {
+        if (
+            emailNormalizado ===
+            usuario.email.toLowerCase()
+        ) {
             return res.status(400).json({
                 mensagem: 'Você não pode convidar a si mesmo.'
             });
@@ -69,15 +80,18 @@ async function criarConvite(req, res) {
             });
         }
 
-        // Verificar se já existe um convite pendente válido
         const agora = new Date();
 
-        // Atualizar convites pendentes que já expiraram
+        // Atualizar convites vencidos.
+
         await Convite.updateMany(
             {
                 idosoId: usuario.idosoId,
+
                 email: emailNormalizado,
+
                 status: 'pendente',
+
                 expiraEm: {
                     $lte: agora
                 }
@@ -92,11 +106,13 @@ async function criarConvite(req, res) {
             }
         );
 
-        // Verificar se já existe um convite pendente válido
         const conviteExistente = await Convite.exists({
             idosoId: usuario.idosoId,
+
             email: emailNormalizado,
+
             status: 'pendente',
+
             expiraEm: {
                 $gt: agora
             }
@@ -108,7 +124,9 @@ async function criarConvite(req, res) {
             });
         }
 
-        const codigo = crypto.randomBytes(32).toString('hex');
+        const codigo = crypto
+            .randomBytes(32)
+            .toString('hex');
 
         const expiraEm = new Date(
             Date.now() + 24 * 60 * 60 * 1000
@@ -116,26 +134,34 @@ async function criarConvite(req, res) {
 
         const convite = await Convite.create({
             idosoId: usuario.idosoId,
+
             email: emailNormalizado,
+
             tokenHash: gerarHash(codigo),
+
             criadoPor: usuario._id,
+
             expiraEm
         });
 
         return res.status(201).json({
             mensagem: 'Convite criado com sucesso.',
+
             convite: {
                 id: convite._id,
+
                 email: convite.email,
+
                 codigo,
+
                 status: convite.status,
+
                 expiraEm: convite.expiraEm
             }
         });
 
     } catch (erro) {
 
-        // Tratar duplicidade de convites pendentes
         if (
             erro.code === 11000 &&
             erro.keyPattern?.idosoId === 1 &&
@@ -147,7 +173,10 @@ async function criarConvite(req, res) {
             });
         }
 
-        console.error('Erro ao criar convite:', erro.name);
+        console.error(
+            'Erro ao criar convite:',
+            erro.name
+        );
 
         return res.status(500).json({
             mensagem: 'Erro interno ao criar convite.'
@@ -155,11 +184,12 @@ async function criarConvite(req, res) {
     }
 }
 
-
 // ACEITAR CONVITE
 
 async function aceitarConvite(req, res) {
+
     const { codigo } = req.body || {};
+
     const usuarioId = req.usuario._id;
 
     if (
@@ -172,124 +202,191 @@ async function aceitarConvite(req, res) {
     }
 
     try {
+
         let resultado;
 
-        await mongoose.connection.transaction(async (session) => {
+        await mongoose.connection.transaction(
+            async session => {
 
-            const usuario = await User.findById(usuarioId)
-                .session(session);
+                const usuario = await User
+                    .findById(usuarioId)
+                    .session(session);
 
-            if (!usuario) {
-                throw erroNegocio(401, 'Usuário não encontrado.');
-            }
-
-            const convite = await Convite.findOne({
-                tokenHash: gerarHash(codigo),
-                email: usuario.email.toLowerCase()
-            }).session(session);
-
-            if (!convite) {
-                throw erroNegocio(404, 'Convite não encontrado.');
-            }
-
-            if (convite.status === 'expirado') {
-                throw erroNegocio(410, 'Convite expirado.');
-            }
-
-            if (convite.status !== 'pendente') {
-                throw erroNegocio(409, 'Convite indisponível.');
-            }
-
-            if (convite.expiraEm <= new Date()) {
-                throw erroNegocio(410, 'Convite expirado.');
-            }
-
-            if (usuario.idosoId) {
-                throw erroNegocio(409, 'Você já possui um vínculo.');
-            }
-
-            const idoso = await Idoso.findById(
-                convite.idosoId
-            ).session(session);
-
-            if (!idoso) {
-                throw erroNegocio(404, 'Idoso não encontrado.');
-            }
-
-            const administrador = await User.findOne({
-                _id: convite.criadoPor,
-                idosoId: convite.idosoId,
-                papel: 'administrador'
-            }).session(session);
-
-            if (!administrador) {
-                throw erroNegocio(409, 'Convite indisponível.');
-            }
-
-            const usuarioAtualizado = await User.findOneAndUpdate(
-                {
-                    _id: usuarioId,
-                    idosoId: null
-                },
-                {
-                    $set: {
-                        idosoId: convite.idosoId,
-                        papel: 'cuidador'
-                    }
-                },
-                {
-                    new: true,
-                    runValidators: true,
-                    session
+                if (!usuario) {
+                    throw erroNegocio(
+                        401,
+                        'Usuário não encontrado.'
+                    );
                 }
-            );
 
-            if (!usuarioAtualizado) {
-                throw erroNegocio(409, 'Você já possui um vínculo.');
-            }
+                const convite = await Convite.findOne({
+                    tokenHash: gerarHash(codigo),
 
-            const conviteAtualizado = await Convite.findOneAndUpdate(
-                {
-                    _id: convite._id,
-                    status: 'pendente',
-                    expiraEm: { $gt: new Date() }
-                },
-                {
-                    $set: {
-                        status: 'aceito',
-                        aceitoPor: usuarioId,
-                        aceitoEm: new Date()
-                    }
-                },
-                {
-                    new: true,
-                    session
+                    email: usuario.email.toLowerCase()
+                }).session(session);
+
+                if (!convite) {
+                    throw erroNegocio(
+                        404,
+                        'Convite não encontrado.'
+                    );
                 }
-            );
 
-            if (!conviteAtualizado) {
-                throw erroNegocio(409, 'Convite indisponível.');
+                if (convite.status === 'expirado') {
+                    throw erroNegocio(
+                        410,
+                        'Convite expirado.'
+                    );
+                }
+
+                if (convite.status !== 'pendente') {
+                    throw erroNegocio(
+                        409,
+                        'Convite indisponível.'
+                    );
+                }
+
+                if (convite.expiraEm <= new Date()) {
+                    throw erroNegocio(
+                        410,
+                        'Convite expirado.'
+                    );
+                }
+
+                if (usuario.idosoId) {
+                    throw erroNegocio(
+                        409,
+                        'Você já possui um vínculo.'
+                    );
+                }
+
+                const idoso = await Idoso.findById(
+                    convite.idosoId
+                ).session(session);
+
+                if (!idoso) {
+                    throw erroNegocio(
+                        404,
+                        'Idoso não encontrado.'
+                    );
+                }
+
+                const administrador = await User.findOne({
+                    _id: convite.criadoPor,
+
+                    idosoId: convite.idosoId,
+
+                    papel: 'administrador'
+                }).session(session);
+
+                if (!administrador) {
+                    throw erroNegocio(
+                        409,
+                        'Convite indisponível.'
+                    );
+                }
+
+                const usuarioAtualizado =
+                    await User.findOneAndUpdate(
+                        {
+                            _id: usuarioId,
+
+                            idosoId: null
+                        },
+                        {
+                            $set: {
+                                idosoId: convite.idosoId,
+
+                                papel: 'cuidador'
+                            }
+                        },
+                        {
+                            new: true,
+
+                            runValidators: true,
+
+                            session
+                        }
+                    );
+
+                if (!usuarioAtualizado) {
+                    throw erroNegocio(
+                        409,
+                        'Você já possui um vínculo.'
+                    );
+                }
+
+                const conviteAtualizado =
+                    await Convite.findOneAndUpdate(
+                        {
+                            _id: convite._id,
+
+                            status: 'pendente',
+
+                            expiraEm: {
+                                $gt: new Date()
+                            }
+                        },
+                        {
+                            $set: {
+                                status: 'aceito',
+
+                                aceitoPor: usuarioId,
+
+                                aceitoEm: new Date()
+                            }
+                        },
+                        {
+                            new: true,
+
+                            session
+                        }
+                    );
+
+                if (!conviteAtualizado) {
+                    throw erroNegocio(
+                        409,
+                        'Convite indisponível.'
+                    );
+                }
+
+                // Registrar ingresso na equipe.
+                // Utiliza o usuário já vinculado ao idoso.
+
+                await registrarVinculacao(
+                    usuarioAtualizado,
+
+                    conviteAtualizado._id,
+
+                    session
+                );
+
+                resultado = {
+                    idosoId: usuarioAtualizado.idosoId,
+
+                    papel: usuarioAtualizado.papel
+                };
             }
-
-            resultado = {
-                idosoId: usuarioAtualizado.idosoId,
-                papel: usuarioAtualizado.papel
-            };
-        });
+        );
 
         return res.status(200).json({
             mensagem: 'Convite aceito com sucesso.',
+
             ...resultado
         });
 
     } catch (erro) {
+
         if (erro.status) {
             return res.status(erro.status).json({
                 mensagem: erro.message
             });
         }
 
-        console.error('Erro ao aceitar convite:', erro.name);
+        console.error(
+            'Erro ao aceitar convite:',
+            erro.name
+        );
 
         return res.status(500).json({
             mensagem: 'Erro interno ao aceitar convite.'
@@ -297,7 +394,10 @@ async function aceitarConvite(req, res) {
     }
 }
 
+// LISTAR CONVITES
+
 async function listarConvites(req, res) {
+
     try {
         const usuario = req.usuario;
 
@@ -316,31 +416,40 @@ async function listarConvites(req, res) {
             .select(
                 '_id email status expiraEm criadoEm createdAt aceitoEm'
             )
-            .sort({ createdAt: -1 })
+            .sort({
+                createdAt: -1
+            })
             .lean();
 
         const agora = new Date();
 
-        const convitesFormatados = convites.map(convite => {
+        const convitesFormatados = convites.map(
+            convite => {
 
-            let status = convite.status;
+                let status = convite.status;
 
-            if (
-                status === 'pendente' &&
-                convite.expiraEm <= agora
-            ) {
-                status = 'expirado';
+                if (
+                    status === 'pendente' &&
+                    convite.expiraEm <= agora
+                ) {
+                    status = 'expirado';
+                }
+
+                return {
+                    id: convite._id,
+
+                    email: convite.email,
+
+                    status,
+
+                    criadoEm: convite.createdAt,
+
+                    expiraEm: convite.expiraEm,
+
+                    aceitoEm: convite.aceitoEm
+                };
             }
-
-            return {
-                id: convite._id,
-                email: convite.email,
-                status,
-                criadoEm: convite.createdAt,
-                expiraEm: convite.expiraEm,
-                aceitoEm: convite.aceitoEm
-            };
-        });
+        );
 
         const resumo = {
             pendentes: 0,
@@ -362,12 +471,16 @@ async function listarConvites(req, res) {
 
         return res.status(200).json({
             idosoId: usuario.idosoId.toString(),
+
             total: convitesFormatados.length,
+
             resumo,
+
             convites: convitesFormatados
         });
 
     } catch (erro) {
+
         console.error(
             'Erro ao listar convites:',
             erro.name
@@ -379,8 +492,12 @@ async function listarConvites(req, res) {
     }
 }
 
+// CANCELAR CONVITE
+
 async function cancelarConvite(req, res) {
+
     const usuario = req.usuario;
+
     const { id } = req.params;
 
     if (
@@ -399,12 +516,18 @@ async function cancelarConvite(req, res) {
     }
 
     try {
+
         const convite = await Convite.findOneAndUpdate(
             {
                 _id: id,
+
                 idosoId: usuario.idosoId,
+
                 status: 'pendente',
-                expiraEm: { $gt: new Date() }
+
+                expiraEm: {
+                    $gt: new Date()
+                }
             },
             {
                 $set: {
@@ -413,6 +536,7 @@ async function cancelarConvite(req, res) {
             },
             {
                 new: true,
+
                 runValidators: true
             }
         );
@@ -421,6 +545,7 @@ async function cancelarConvite(req, res) {
 
             const conviteExistente = await Convite.findOne({
                 _id: id,
+
                 idosoId: usuario.idosoId
             });
 
@@ -455,14 +580,18 @@ async function cancelarConvite(req, res) {
 
         return res.status(200).json({
             mensagem: 'Convite cancelado com sucesso.',
+
             convite: {
                 id: convite._id,
+
                 email: convite.email,
+
                 status: convite.status
             }
         });
 
     } catch (erro) {
+
         console.error(
             'Erro ao cancelar convite:',
             erro.name
