@@ -1,6 +1,14 @@
-# Agenda App — Gestão Colaborativa de Cuidados
+# Agenda App
 
-![Status](https://img.shields.io/badge/status-MVP%20em%20prepara%C3%A7%C3%A3o-blue)
+**Organização e continuidade do cuidado colaborativo de pessoas idosas.**
+
+![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)
+![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Testes](https://img.shields.io/badge/Testes_mobile-698%2F698-brightgreen)
+![Status](https://img.shields.io/badge/Status-MVP%20%7C%20APK%20interno-blue)
 
 Aplicativo mobile para organização e continuidade dos cuidados de uma pessoa idosa por uma equipe de cuidadores. Cada cuidador pertence a um ambiente por vez; o administrador gerencia a equipe e os convites.
 
@@ -42,13 +50,13 @@ Para executar o projeto em ambiente de desenvolvimento, são necessários:
 - Dispositivo Android ou emulador compatível.
 - Expo Go para funcionalidades compatíveis durante o desenvolvimento.
 
-## Instalação
+Os exemplos abaixo utilizam PowerShell no Windows. Execute os três serviços em terminais separados.
 
 ### 1. Clonar o repositório
 
-```bash
-git clone URL_DO_REPOSITORIO
-cd agenda-app
+```powershell
+git clone https://github.com/GustavoDuarte-ufc/assistente-app.git
+cd assistente-app
 ```
 
 Substitua `URL_DO_REPOSITORIO` pela URL do repositório.
@@ -59,20 +67,22 @@ Caso o repositório seja privado, será necessário possuir autorização de ace
 
 A partir da raiz do projeto:
 
-```bash
+```powershell
 cd backend
 npm ci
 ```
 
-Crie um arquivo `.env` utilizando o arquivo `.env.example` como referência.
+Crie `backend/.env` com base no `.env.example`:
 
-Configure as seguintes variáveis:
-
-```env
+```dotenv
 PORT=3000
-MONGO_URI=SUA_URI_MONGODB
-JWT_SECRET=SUA_CHAVE_SECRETA
+NODE_ENV=development
+MONGO_URI=mongodb+srv://USUARIO:SENHA@CLUSTER.mongodb.net/
+JWT_SECRET=SUA_CHAVE_JWT_FORTE
 JWT_EXPIRES_IN=1h
+CORS_ALLOWED_ORIGINS=
+AI_AGENT_URL=http://127.0.0.1:8000
+AI_AGENT_KEY=SUA_CHAVE_INTERNA_FORTE
 ```
 
 | Variável | Descrição |
@@ -88,22 +98,23 @@ Configure também as permissões de acesso à rede e ao banco de dados no MongoD
 
 Execute o servidor:
 
-```bash
+```powershell
 npm run dev
 ```
 
 ### 3. Configurar o mobile
 
-Em outro terminal, a partir da raiz do projeto:
+### 4. Mobile (terminal 3)
 
-```bash
+```powershell
 cd mobile
 npm ci
+ipconfig
 ```
 
 Crie um arquivo `.env` utilizando o arquivo `.env.example` como referência.
 
-```env
+```dotenv
 EXPO_PUBLIC_API_URL=http://SEU_IP_LOCAL:3000/api
 ```
 
