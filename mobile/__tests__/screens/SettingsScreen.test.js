@@ -1,3 +1,14 @@
+
+
+
+
+
+
+
+
+
+
+
 import React from 'react';
 
 import { Alert, Linking } from 'react-native';
@@ -21,7 +32,6 @@ import { useCare }
 
 import {
   atualizarAgenda,
-  importarAgendaAntiga,
 } from '../../src/services/sharedAgendaService';
 
 jest.mock('@expo/vector-icons', () => ({
@@ -38,7 +48,6 @@ jest.mock('../../src/contexts/CareContext', () => ({
 
 jest.mock('../../src/services/sharedAgendaService', () => ({
   atualizarAgenda: jest.fn(),
-  importarAgendaAntiga: jest.fn(),
 }));
 
 const usuario = {
@@ -72,12 +81,6 @@ const resultadoSync = {
   enviados: 1,
   recebidos: true,
   conflitos: 0,
-};
-
-const resultadoImportacao = {
-  importados: 3,
-  ignorados: 1,
-  invalidos: 0,
 };
 
 function configurarCare(administrador = true) {
@@ -144,9 +147,6 @@ beforeEach(() => {
     resultadoSync
   );
 
-  importarAgendaAntiga.mockResolvedValue(
-    resultadoImportacao
-  );
 });
 
 afterEach(() => {
@@ -328,174 +328,17 @@ describe('SettingsScreen', () => {
     );
   });
 
-  test('T15 - Administrador visualiza importação', async () => {
+  test('T15 - Administrador não visualiza importação', async () => {
     await abrirConfiguracoes();
 
-    expect(
-      screen.getByText('Importar medicamentos')
-    ).toBeTruthy();
+    expect(screen.queryByText('Importar medicamentos')).toBeNull();
   });
 
   test('T16 - Cuidador não visualiza importação', async () => {
     configurarCare(false);
-
     await abrirConfiguracoes();
 
-    expect(
-      screen.queryByText('Importar medicamentos')
-    ).toBeNull();
-
-    expect(importarAgendaAntiga)
-      .not.toHaveBeenCalled();
-  });
-
-  test('T17 - Solicita confirmação antes de importar', async () => {
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Importar medicamentos',
-      expect.any(String),
-      expect.arrayContaining([
-        expect.objectContaining({
-          text: 'Cancelar',
-        }),
-        expect.objectContaining({
-          text: 'Importar',
-        }),
-      ])
-    );
-
-    expect(importarAgendaAntiga)
-      .not.toHaveBeenCalled();
-  });
-
-  test('T18 - Cancelar importação não altera agenda', async () => {
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    await pressionarBotaoAlerta(
-      'Importar medicamentos',
-      'Cancelar'
-    );
-
-    expect(importarAgendaAntiga)
-      .not.toHaveBeenCalled();
-
-    expect(atualizarAgenda)
-      .not.toHaveBeenCalled();
-  });
-
-  test('T19 - Importa medicamentos após confirmação', async () => {
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    await pressionarBotaoAlerta(
-      'Importar medicamentos',
-      'Importar'
-    );
-
-    expect(importarAgendaAntiga)
-      .toHaveBeenCalledWith(ctx);
-
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Importação concluída',
-      'Importados: 3\nJá importados: 1\nInválidos: 0'
-    );
-
-    expect(atualizarAgenda)
-      .toHaveBeenCalledWith(ctx, token);
-  });
-
-  test('T20 - Apresenta resultado de importação repetida', async () => {
-    importarAgendaAntiga.mockResolvedValueOnce({
-      importados: 0,
-      ignorados: 3,
-      invalidos: 0,
-    });
-
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    await pressionarBotaoAlerta(
-      'Importar medicamentos',
-      'Importar'
-    );
-
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Importação concluída',
-      'Importados: 0\nJá importados: 3\nInválidos: 0'
-    );
-  });
-
-  test('T21 - Importação local conclui mesmo quando sincronização falha', async () => {
-    atualizarAgenda.mockRejectedValueOnce(
-      Error('Sem conexão.')
-    );
-
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    await pressionarBotaoAlerta(
-      'Importar medicamentos',
-      'Importar'
-    );
-
-    expect(importarAgendaAntiga)
-      .toHaveBeenCalledWith(ctx);
-
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Importação concluída',
-      expect.stringContaining('Importados: 3')
-    );
-
-    expect(atualizarAgenda)
-      .toHaveBeenCalledWith(ctx, token);
-
-    expect(Alert.alert).not.toHaveBeenCalledWith(
-      'Atenção',
-      'Sem conexão.'
-    );
-  });
-
-  test('T22 - Trata falha durante importação', async () => {
-    importarAgendaAntiga.mockRejectedValueOnce(
-      Error('Falha na importação.')
-    );
-
-    await abrirConfiguracoes();
-
-    await pressionarOpcao(
-      'Importar medicamentos'
-    );
-
-    await pressionarBotaoAlerta(
-      'Importar medicamentos',
-      'Importar'
-    );
-
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Atenção',
-      'Falha na importação.'
-    );
-
-    expect(atualizarAgenda)
-      .not.toHaveBeenCalled();
+    expect(screen.queryByText('Importar medicamentos')).toBeNull();
   });
 
   test('T23 - Solicita confirmação antes de sair', async () => {
@@ -640,20 +483,21 @@ describe('SettingsScreen', () => {
           })
         ).toBeDisabled();
 
-        expect(
-          screen.getByRole('button', {
-            name: 'Importar medicamentos',
-          })
-        ).toBeDisabled();
+        for (const nome of [
+          'Minha conta',
+          'Pessoa assistida',
+          'Equipe de cuidadores',
+          'Gerenciar convites',
+          'Notificações',
+        ]) {
+          expect(screen.getByRole('button', { name: nome })).toBeDisabled();
+        }
       });
 
       expect(atualizarAgenda)
         .toHaveBeenCalledTimes(1);
 
       expect(fazerLogout)
-        .not.toHaveBeenCalled();
-
-      expect(importarAgendaAntiga)
         .not.toHaveBeenCalled();
 
       expect(Alert.alert)
@@ -698,3 +542,7 @@ describe('SettingsScreen', () => {
   });
 
 });
+
+
+
+
